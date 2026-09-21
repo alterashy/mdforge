@@ -1,59 +1,137 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import { mdParser } from "@/lib/markdown";
+import React, {
+  useEffect,
+  useRef,
+  useMemo,
+  forwardRef,
+  useImperativeHandle,
+} from "react";
+import { renderMarkdown } from "@/lib/markdown";
 import "katex/dist/katex.min.css";
 import "highlight.js/styles/github.css";
 
-interface PreviewProps {
-	markdown: string;
+export interface PreviewHandle {
+  scrollToRatio: (ratio: number) => void;
 }
 
-export const Preview: React.FC<PreviewProps> = ({ markdown }) => {
-	const containerRef = useRef<HTMLDivElement>(null);
+interface PreviewProps {
+  markdown: string;
+  isDark?: boolean;
+  onScrollRatio?: (ratio: number) => void;
+}
 
-	const renderedHtml = mdParser.render(markdown);
+export const Preview = forwardRef<PreviewHandle, PreviewProps>(
+  ({ markdown, isDark = true, onScrollRatio }, ref) => {
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
+    const contentRef = useRef<HTMLDivElement>(null);
+    const isProgrammaticScroll = useRef(false);
+    const mermaidTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-	useEffect(() => {
-		import("mermaid").then((mermaidModule) => {
-			const mermaid = mermaidModule.default;
-			mermaid.initialize({
-				startOnLoad: false,
-				theme: "neutral",
-				securityLevel: "loose",
-			});
+    const renderedHtml = useMemo(() => {
+      return renderMarkdown(markdown);
+    }, [markdown]);
 
-			if (containerRef.current) {
-				const mermaidNodes = containerRef.current.querySelectorAll(".mermaid");
-				if (mermaidNodes.length > 0) {
-					mermaid
-						.run({
-							nodes: Array.from(mermaidNodes) as HTMLElement[],
-						})
-						.catch((err) => {
-							console.warn("Mermaid render warning:", err);
-						});
-				}
-			}
-		});
-	}, [renderedHtml]);
+    useImperativeHandle(ref, () => ({
+      scrollToRatio: (ratio: number) => {
+        const container = scrollContainerRef.current;
+        if (!container) return;
+        const maxScroll = container.scrollHeight - container.clientHeight;
+        if (maxScroll > 0) {
+          isProgrammaticScroll.current = true;
+          container.scrollTop = ratio * maxScroll;
+          setTimeout(() => {
+            isProgrammaticScroll.current = false;
+          }, 50);
+        }
+      },
+    }));
 
-	return (
-		<div className="preview-wrapper h-full w-full flex flex-col bg-slate-100 overflow-hidden">
-			{/* Pane Header */}
-			<div className="px-4 py-2 bg-slate-200 border-b border-slate-300 text-xs font-semibold text-slate-700 tracking-wider uppercase flex justify-between items-center no-print shrink-0">
-				<span>Live Preview (Document View)</span>
-				<span className="text-slate-500 font-mono text-[10px]">Print Parity</span>
-			</div>
+    // Scroll listener for synchronization
+    useEffect(() => {
+      const container = scrollContainerRef.current;
+      if (!container || !onScrollRatio) return;
 
-			{/* Full Document Canvas Container */}
-			<div className="preview-scroll-container flex-1 overflow-auto p-6 md:p-10 bg-slate-200">
-				<div
-					ref={containerRef}
-					className="preview-paper markdown-body w-full max-w-200 mx-auto min-w-0 wrap-break-word bg-white text-slate-900 p-10 md:p-14 rounded-md shadow-lg border border-slate-300 min-h-full"
-					dangerouslySetInnerHTML={{ __html: renderedHtml }}
-				/>
-			</div>
-		</div>
-	);
-};
+      const handleScroll = () => {
+        if (isProgrammaticScroll.current) return;
+        const maxScroll = container.scrollHeight - container.clientHeight;
+        if (maxScroll <= 0) return;
+        const ratio = container.scrollTop / maxScroll;
+        onScrollRatio(ratio);
+      };
+
+      container.addEventListener("scroll", handleScroll, { passive: true });
+      return () => {
+        container.removeEventListener("scroll", handleScroll);
+      };
+    }, [onScrollRatio]);
+
+    // Mermaid rendering with individual node error boundary and debounce
+    useEffect(() => {
+      if (mermaidTimerRef.current) {
+        clearTimeout(mermaidTimerRef.current);
+      }
+
+      mermaidTimerRef.current = setTimeout(async () => {
+        if (!contentRef.current) return;
+        const nodes = contentRef.current.querySelectorAll<HTMLElement>(".mermaid");
+        if (nodes.length === 0) return;
+
+        try {
+          const mermaidModule = await import("mermaid");
+          const mermaid = mermaidModule.default;
+          mermaid.initialize({
+            startOnLoad: false,
+            securityLevel: "loose",
+            theme: isDark ? "dark" : "default",
+          });
+
+          for (let i = 0; i < nodes.length; i++) {
+            const node = nodes[i];
+            const rawAttr = node.getAttribute("data-mermaid-source");
+            const source = rawAttr ? decodeURIComponent(rawAttr) : node.textContent || "";
+            if (!source.trim()) continue;
+
+            const renderId = `mermaid-${Date.now()}-${i}`;
+            try {
+              const { svg } = await mermaid.render(renderId, source);
+              node.innerHTML = svg;
+              node.classList.remove("mermaid-error");
+            } catch (err: any) {
+              node.classList.add("mermaid-error");
+              node.textContent = `Mermaid render error: ${err?.message || "Invalid diagram syntax"}`;
+            }
+          }
+        } catch (error) {
+          console.warn("Mermaid module error:", error);
+        }
+      }, 40);
+
+      return () => {
+        if (mermaidTimerRef.current) {
+          clearTimeout(mermaidTimerRef.current);
+        }
+      };
+    }, [renderedHtml, isDark]);
+
+    return (
+      <div
+        ref={scrollContainerRef}
+        id="preview"
+        data-theme={isDark ? "dark" : "light"}
+        className="preview-pane h-full w-full overflow-y-auto"
+      >
+        <div id="preview-wrapper" className="min-h-full">
+          <div
+            ref={contentRef}
+            id="output"
+            className={`content markdown-body ${isDark ? "markdown-body-dark" : "markdown-body-light"}`}
+            dangerouslySetInnerHTML={{ __html: renderedHtml }}
+          />
+        </div>
+      </div>
+    );
+  }
+);
+
+Preview.displayName = "Preview";

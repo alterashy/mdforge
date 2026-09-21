@@ -13,8 +13,21 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Markdown to PDF — Live Editor",
-  description: "Convert Markdown to polished PDFs online with live preview, syntax highlighting, KaTeX math, and Mermaid diagrams.",
+  title: "MDForge — The Developer-First Markdown Publishing Workbench",
+  description:
+    "Transform Markdown into print-ready PDFs, standalone HTML documents, and presentation assets with real-time preview, KaTeX math formulas, and Mermaid diagrams.",
+  keywords: [
+    "markdown",
+    "markdown-to-pdf",
+    "developer tools",
+    "katex",
+    "mermaid",
+    "mdforge",
+    "document generator",
+    "typesetting",
+    "pdf export",
+  ],
+  authors: [{ name: "MDForge Team" }],
 };
 
 export default function RootLayout({
@@ -23,8 +36,28 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}>
-      <body className="h-full bg-slate-900 text-slate-100 font-sans">{children}</body>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var saved = localStorage.getItem('mdforge_theme') || localStorage.getItem('com.markdownlivepreview_theme');
+                  var isDark = saved === null ? true : saved === 'dark';
+                  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+                  if (isDark) {
+                    document.documentElement.classList.add('dark');
+                  } else {
+                    document.documentElement.classList.remove('dark');
+                  }
+                } catch (e) {}
+              })();
+            `,
+          }}
+        />
+      </head>
+      <body className="h-full font-sans antialiased">{children}</body>
     </html>
   );
 }
