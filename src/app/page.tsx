@@ -36,14 +36,14 @@ export default function Home() {
 
   if (!isMounted) {
     return (
-      <div className="min-h-screen w-full flex items-center justify-center bg-slate-900 text-slate-400 font-mono text-xs">
+      <div className="min-h-screen w-full flex items-center justify-center bg-zinc-950 text-zinc-400 font-mono text-xs">
         Loading MDForge Workbench...
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen w-full flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-150">
+    <div className="min-h-screen w-full flex flex-col bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 transition-colors duration-150">
       <DashboardHeader isDark={isDark} onToggleTheme={setIsDark} />
       <main className="flex-1">
         <DashboardHero />

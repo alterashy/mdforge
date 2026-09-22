@@ -10,22 +10,130 @@ export interface ExportOptions {
   theme?: "light" | "dark";
 }
 
+/** Maps margin preset names to CSS @page margin values. */
+const MARGIN_MAP: Record<NonNullable<ExportOptions["margins"]>, string> = {
+  compact: "10mm 8mm",
+  normal:  "15mm 12mm",
+  wide:    "25mm 20mm",
+};
+
 /**
  * Trigger native browser print dialog configured for high-quality PDF export.
+ * Paper size and margins are injected as a temporary @page rule so the browser
+ * honours them before the print dialog opens.
  */
-export function exportPDF(options?: Partial<ExportOptions>): void {
+export async function exportPDF(options?: Partial<ExportOptions>): Promise<void> {
+  const html = document.documentElement;
   const originalTitle = document.title;
+
   if (options?.title) {
     document.title = options.title.trim();
   }
 
+  // Inject @page rule for chosen paper size + margins
+  const size        = options?.pageSize ?? "A4";
+  const margins     = options?.margins  ?? "normal";
+  const marginValue = MARGIN_MAP[margins];
+
+  const styleId = "__mdforge_print_override__";
+  let styleEl = document.getElementById(styleId) as HTMLStyleElement | null;
+  if (!styleEl) {
+    styleEl = document.createElement("style");
+    styleEl.id = styleId;
+    document.head.appendChild(styleEl);
+  }
+  styleEl.textContent = `@media print { @page { size: ${size} portrait; margin: ${marginValue}; } }`;
+
+  // ── Force light mode during print ──────────────────────────────────────────
+  // Strip `.dark` + data-theme from <html> AND every nested element that carries
+  // data-theme="dark" (e.g. the preview-pane div) so no dark CSS selector fires.
+  const wasDark   = html.classList.contains("dark");
+  const prevTheme = html.getAttribute("data-theme");
+
+  // Collect all nested dark-themed elements before we mutate them
+  const nestedDark = wasDark
+    ? Array.from(document.querySelectorAll<Element>('[data-theme="dark"]'))
+    : [];
+
+  if (wasDark) {
+    html.classList.remove("dark");
+    html.setAttribute("data-theme", "light");
+    nestedDark.forEach(el => el.setAttribute("data-theme", "light"));
+  }
+  // ───────────────────────────────────────────────────────────────────────────
+
+  // ── Re-render Mermaid diagrams in light theme ───────────────────────────────
+  // The SVG is pre-rendered with dark fills baked in — stripping classes alone
+  // does not fix it. We must re-render with theme "default" before printing.
+  const mermaidNodes = Array.from(
+    document.querySelectorAll<HTMLElement>(".mermaid[data-mermaid-source]")
+  );
+  const mermaidOriginalHtml: string[] = mermaidNodes.map(n => n.innerHTML);
+
+  if (mermaidNodes.length > 0) {
+    try {
+      const mermaidModule = await import("mermaid");
+      const mermaid = mermaidModule.default;
+      mermaid.initialize({ startOnLoad: false, securityLevel: "loose", theme: "default" });
+
+      for (let i = 0; i < mermaidNodes.length; i++) {
+        const node = mermaidNodes[i];
+        const source = decodeURIComponent(node.getAttribute("data-mermaid-source") ?? "");
+        if (!source.trim()) continue;
+        try {
+          const { svg } = await mermaid.render(`mermaid-print-${Date.now()}-${i}`, source);
+          node.innerHTML = svg;
+        } catch {
+          // leave original on error
+        }
+      }
+    } catch {
+      // mermaid not available
+    }
+  }
+  // ───────────────────────────────────────────────────────────────────────────
+
   window.print();
 
-  // Restore title after print dialog closes
-  setTimeout(() => {
+  // ── Restore everything after the dialog closes ──────────────────────────────
+  setTimeout(async () => {
     document.title = originalTitle;
-  }, 1000);
+    styleEl?.parentNode?.removeChild(styleEl);
+
+    if (wasDark) {
+      html.classList.add("dark");
+      if (prevTheme) html.setAttribute("data-theme", prevTheme);
+      else html.removeAttribute("data-theme");
+      nestedDark.forEach(el => el.setAttribute("data-theme", "dark"));
+    }
+
+    // Re-render Mermaid back in dark theme
+    if (mermaidNodes.length > 0 && wasDark) {
+      try {
+        const mermaidModule = await import("mermaid");
+        const mermaid = mermaidModule.default;
+        mermaid.initialize({ startOnLoad: false, securityLevel: "loose", theme: "dark" });
+
+        for (let i = 0; i < mermaidNodes.length; i++) {
+          const node = mermaidNodes[i];
+          const source = decodeURIComponent(node.getAttribute("data-mermaid-source") ?? "");
+          if (!source.trim()) continue;
+          try {
+            const { svg } = await mermaid.render(`mermaid-restore-${Date.now()}-${i}`, source);
+            node.innerHTML = svg;
+          } catch {
+            node.innerHTML = mermaidOriginalHtml[i]; // fallback
+          }
+        }
+      } catch {
+        // restore original HTML as fallback
+        mermaidNodes.forEach((n, i) => { n.innerHTML = mermaidOriginalHtml[i]; });
+      }
+    }
+  }, 1500);
 }
+
+
 
 /**
  * Export a self-contained, beautifully-styled HTML document with KaTeX and Markdown styles baked in.
