@@ -2,7 +2,17 @@
 
 import React, { useRef, useState } from "react";
 import Link from "next/link";
-import { SlidersHorizontal, Home, ArrowLeft } from "lucide-react";
+import {
+  RiFolderOpenLine,
+  RiFileCopyLine,
+  RiCheckLine,
+  RiFilePdfLine,
+  RiEqualizerLine,
+  RiRefreshLine,
+  RiArrowUpDownLine,
+  RiMoonLine,
+  RiGithubFill,
+} from "@remixicon/react";
 
 interface HeaderProps {
 	onOpenFile: (content: string) => void;
@@ -15,6 +25,9 @@ interface HeaderProps {
 	isDark: boolean;
 	onToggleTheme: (checked: boolean) => void;
 }
+
+/** Thin pipe divider between menu groups */
+const Sep = () => <span className="app-header-sep" aria-hidden>|</span>;
 
 export const Header: React.FC<HeaderProps> = ({
 	onOpenFile,
@@ -60,158 +73,156 @@ export const Header: React.FC<HeaderProps> = ({
 	};
 
 	return (
-		<header className="app-header h-11 px-4 flex items-center justify-between z-20 shrink-0 border-b border-black/10 select-none no-print">
+		<header className="app-header h-10 px-3 flex items-center justify-between z-20 shrink-0 border-b border-black/20 select-none no-print">
 			{/* Left Menu Items */}
-			<div className="flex items-center space-x-3 sm:space-x-4 md:space-x-5 text-xs">
-				{/* Brand Link to Dashboard */}
+			<div className="flex items-center gap-0.5">
+
+				{/* Brand — links back to Dashboard, no underline on hover */}
 				<Link
 					href="/"
-					className="font-semibold tracking-tight text-white flex items-center space-x-1.5 pr-1 hover:opacity-90 transition-opacity"
+					className="app-header-brand no-underline font-bold tracking-tight text-white flex items-center gap-1.5 px-2 py-1 hover:bg-white/10 rounded-sm transition-colors mr-1"
 					title="Return to Dashboard"
 				>
-					<span className="bg-blue-600 text-white font-mono text-[10px] px-1.5 py-0.5 rounded font-bold shadow-xs">
+					<span className="bg-zinc-700 text-white font-mono text-[9px] px-1 py-0.5 rounded-sm font-bold border border-zinc-600 leading-none">
 						MD
 					</span>
-					<span className="text-[13px] hidden sm:inline">MDForge</span>
+					<span className="text-[12px] hidden sm:inline">MDForge</span>
 				</Link>
 
-				{/* Dashboard Link */}
-				<Link
-					href="/"
-					className="text-inherit hover:underline flex items-center gap-1 font-medium"
-					title="Go back to Dashboard"
+				<Sep />
+
+				{/* Open */}
+				<button
+					type="button"
+					onClick={handleOpenClick}
+					className="flex items-center gap-1 px-2 py-1 hover:bg-white/10 rounded-sm transition-colors cursor-pointer bg-transparent border-0 text-inherit font-inherit"
+					title="Open a .md file"
 				>
-					<Home className="w-3.5 h-3.5" />
-					<span className="hidden md:inline">Dashboard</span>
-				</Link>
+					<RiFolderOpenLine className="w-3.5 h-3.5 shrink-0" />
+					<span className="text-[12px]">Open</span>
+				</button>
+				<input
+					ref={fileInputRef}
+					type="file"
+					accept=".md,.markdown,text/markdown,text/plain"
+					className="hidden"
+					onChange={handleFileChange}
+				/>
 
-				{/* Open Button */}
-				<div>
-					<button
-						type="button"
-						onClick={handleOpenClick}
-						className="cursor-pointer bg-transparent border-0 p-0 text-inherit font-inherit hover:underline"
-					>
-						Open
-					</button>
-					<input
-						ref={fileInputRef}
-						type="file"
-						accept=".md,.markdown,text/markdown,text/plain"
-						className="hidden"
-						onChange={handleFileChange}
-					/>
-				</div>
+				{/* Copy */}
+				<button
+					type="button"
+					onClick={handleCopyClick}
+					className="flex items-center gap-1 px-2 py-1 hover:bg-white/10 rounded-sm transition-colors cursor-pointer bg-transparent border-0 text-inherit font-inherit"
+					title="Copy markdown to clipboard"
+				>
+					{copied
+						? <RiCheckLine className="w-3.5 h-3.5 shrink-0 text-green-400" />
+						: <RiFileCopyLine className="w-3.5 h-3.5 shrink-0" />
+					}
+					<span className="text-[12px]">{copied ? "Copied!" : "Copy"}</span>
+				</button>
 
-				{/* Copy Button */}
-				<div>
-					<a
-						href="#"
-						onClick={handleCopyClick}
-						className="cursor-pointer text-inherit hover:underline"
-					>
-						{copied ? "Copied!" : "Copy"}
-					</a>
-				</div>
+				<Sep />
 
-				{/* Export PDF Button */}
-				<div>
-					<a
-						href="#"
-						onClick={(e) => {
-							e.preventDefault();
-							onExportPdf();
-						}}
-						className="cursor-pointer text-blue-300 hover:text-white hover:underline font-semibold"
-						title="Direct print to PDF with print-parity formatting"
-					>
-						Export PDF
-					</a>
-				</div>
+				{/* Export PDF */}
+				<button
+					type="button"
+					onClick={(e) => { e.preventDefault(); onExportPdf(); }}
+					className="flex items-center gap-1 px-2 py-1 hover:bg-white/10 rounded-sm transition-colors cursor-pointer bg-transparent border-0 font-inherit text-blue-400 hover:text-blue-300"
+					title="Direct print to PDF with print-parity formatting"
+				>
+					<RiFilePdfLine className="w-3.5 h-3.5 shrink-0" />
+					<span className="text-[12px] font-semibold">Export PDF</span>
+				</button>
 
-				{/* More Export Options */}
-				<div>
-					<button
-						type="button"
-						onClick={onOpenExportModal}
-						className="cursor-pointer bg-transparent border-0 p-0 text-inherit font-inherit flex items-center space-x-1 hover:underline hover:text-white"
-						title="Advanced Export (HTML / Custom Margins / MD)"
-					>
-						<SlidersHorizontal className="w-3 h-3 inline" />
-						<span>Options</span>
-					</button>
-				</div>
+				{/* Options */}
+				<button
+					type="button"
+					onClick={onOpenExportModal}
+					className="flex items-center gap-1 px-2 py-1 hover:bg-white/10 rounded-sm transition-colors cursor-pointer bg-transparent border-0 text-inherit font-inherit"
+					title="Advanced Export (HTML / Custom Margins / MD)"
+				>
+					<RiEqualizerLine className="w-3.5 h-3.5 shrink-0" />
+					<span className="text-[12px]">Options</span>
+				</button>
 
-				{/* Reset Button */}
-				<div>
-					<a
-						href="#"
-						onClick={(e) => {
-							e.preventDefault();
-							onReset();
-						}}
-						className="cursor-pointer text-inherit hover:underline"
-					>
-						Reset
-					</a>
-				</div>
+				{/* Reset */}
+				<button
+					type="button"
+					onClick={(e) => { e.preventDefault(); onReset(); }}
+					className="flex items-center gap-1 px-2 py-1 hover:bg-white/10 rounded-sm transition-colors cursor-pointer bg-transparent border-0 text-inherit font-inherit"
+					title="Reset editor content"
+				>
+					<RiRefreshLine className="w-3.5 h-3.5 shrink-0" />
+					<span className="text-[12px]">Reset</span>
+				</button>
+
+				<Sep />
 
 				{/* Sync Scroll Checkbox */}
-				<div className="hidden sm:flex items-center space-x-1.5">
+				<label
+					htmlFor="sync-scroll-checkbox"
+					className="hidden sm:flex items-center gap-1.5 px-2 py-1 hover:bg-white/10 rounded-sm transition-colors cursor-pointer"
+				>
 					<input
 						type="checkbox"
 						id="sync-scroll-checkbox"
 						checked={syncScroll}
 						onChange={(e) => onToggleSyncScroll(e.target.checked)}
-						className="cursor-pointer rounded accent-blue-600"
+						className="cursor-pointer accent-blue-500"
+						style={{ width: 11, height: 11 }}
 					/>
-					<label htmlFor="sync-scroll-checkbox" className="cursor-pointer">
-						Sync scroll
-					</label>
-				</div>
+					<RiArrowUpDownLine className="w-3 h-3 shrink-0 opacity-70" />
+					<span className="text-[12px]">Sync scroll</span>
+				</label>
 
 				{/* Dark Mode Checkbox */}
-				<div className="hidden sm:flex items-center space-x-1.5">
+				<label
+					htmlFor="theme-checkbox"
+					className="hidden sm:flex items-center gap-1.5 px-2 py-1 hover:bg-white/10 rounded-sm transition-colors cursor-pointer"
+				>
 					<input
 						type="checkbox"
 						id="theme-checkbox"
 						checked={isDark}
 						onChange={(e) => onToggleTheme(e.target.checked)}
-						className="cursor-pointer rounded accent-blue-600"
+						className="cursor-pointer accent-blue-500"
+						style={{ width: 11, height: 11 }}
 					/>
-					<label htmlFor="theme-checkbox" className="cursor-pointer">
-						Dark mode
-					</label>
-				</div>
+					<RiMoonLine className="w-3 h-3 shrink-0 opacity-70" />
+					<span className="text-[12px]">Dark mode</span>
+				</label>
 			</div>
 
-			{/* Right: Mobile Toggles + GitHub Link */}
-			<div className="flex items-center space-x-3 text-xs">
+			{/* Right: Mobile toggle + GitHub */}
+			<div className="flex items-center gap-1 text-xs">
 				{/* Mobile Dark Mode Toggle */}
-				<div className="flex sm:hidden items-center space-x-1">
+				<label
+					htmlFor="theme-checkbox-mobile"
+					className="flex sm:hidden items-center gap-1 px-2 py-1 hover:bg-white/10 rounded-sm cursor-pointer transition-colors"
+				>
 					<input
 						type="checkbox"
 						id="theme-checkbox-mobile"
 						checked={isDark}
 						onChange={(e) => onToggleTheme(e.target.checked)}
-						className="cursor-pointer rounded accent-blue-600"
+						className="cursor-pointer accent-blue-500"
+						style={{ width: 11, height: 11 }}
 					/>
-					<label htmlFor="theme-checkbox-mobile" className="cursor-pointer text-[11px]">
-						Dark
-					</label>
-				</div>
+					<RiMoonLine className="w-3 h-3 opacity-70" />
+					<span className="text-[11px]">Dark</span>
+				</label>
 
 				{/* GitHub Icon */}
 				<a
 					href="https://github.com/alterashy/markdown-to-pdf"
 					target="_blank"
 					rel="noopener noreferrer"
-					className="opacity-80 hover:opacity-100 transition-opacity p-1 text-white"
+					className="p-1.5 hover:bg-white/10 rounded-sm transition-colors text-white opacity-70 hover:opacity-100"
 					title="GitHub Repository"
 				>
-					<svg className="w-4 h-4 fill-current text-white" viewBox="0 0 24 24">
-						<path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-					</svg>
+					<RiGithubFill className="w-4 h-4" />
 				</a>
 			</div>
 		</header>

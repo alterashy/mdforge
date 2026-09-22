@@ -3,22 +3,23 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import {
-  FileText,
-  Cpu,
-  GraduationCap,
-  Briefcase,
-  CheckSquare,
-  ArrowUpRight,
-  Layers,
-} from "lucide-react";
+  RiFileTextLine,
+  RiCpuLine,
+  RiGraduationCapLine,
+  RiBriefcaseLine,
+  RiCheckboxLine,
+  RiArrowRightUpLine,
+  RiStackLine,
+  type RemixiconComponentType,
+} from "@remixicon/react";
 import { TEMPLATES, Template } from "@/lib/templates";
 
-const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
-  FileText,
-  Cpu,
-  GraduationCap,
-  Briefcase,
-  CheckSquare,
+const ICON_MAP: Record<string, RemixiconComponentType> = {
+  FileText: RiFileTextLine,
+  Cpu: RiCpuLine,
+  GraduationCap: RiGraduationCapLine,
+  Briefcase: RiBriefcaseLine,
+  CheckSquare: RiCheckboxLine,
 };
 
 export const DashboardTemplates: React.FC = () => {
@@ -31,55 +32,63 @@ export const DashboardTemplates: React.FC = () => {
   };
 
   return (
-    <section id="templates" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="flex flex-col md:flex-row md:items-end justify-between mb-8">
+    <section id="templates" className="scroll-mt-14 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
+      <div className="flex flex-col md:flex-row md:items-end justify-between mb-6">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-1">
-            <Layers className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
+            <RiStackLine className="w-3.5 h-3.5" />
             <span>Curated Starters</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             Quick-Start Templates
           </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Choose a pre-configured template optimized for print layout, math equations, and diagrams.
+          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
+            Pre-configured templates optimized for print layout, math equations, and diagrams.
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {TEMPLATES.map((tpl) => {
-          const IconComponent = ICON_MAP[tpl.icon] || FileText;
+          const IconComponent = ICON_MAP[tpl.icon] || RiFileTextLine;
 
           return (
             <div
               key={tpl.id}
               onClick={() => handleSelectTemplate(tpl)}
-              className="group relative flex flex-col justify-between p-5 rounded-2xl border transition-all duration-200 cursor-pointer bg-white hover:border-blue-500 hover:shadow-lg dark:bg-slate-900/90 dark:border-slate-800 dark:hover:border-blue-500 border-slate-200"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  handleSelectTemplate(tpl);
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              className="group relative flex flex-col justify-between p-5 rounded-xl border border-zinc-200 bg-white hover:border-zinc-400 dark:bg-zinc-900/60 dark:border-zinc-800 dark:hover:border-zinc-700 transition-colors duration-150 cursor-pointer outline-none focus-visible:border-blue-500"
             >
               <div>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="p-2.5 rounded-xl bg-slate-100 text-blue-600 group-hover:bg-blue-600 group-hover:text-white dark:bg-slate-800 dark:text-blue-400 dark:group-hover:bg-blue-600 dark:group-hover:text-white transition-colors">
-                    <IconComponent className="w-5 h-5" />
+                <div className="flex items-center justify-between mb-3">
+                  <div className="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 flex items-center justify-center">
+                    <IconComponent className="w-4 h-4" />
                   </div>
                   {tpl.badge && (
-                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/60">
+                    <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
                       {tpl.badge}
                     </span>
                   )}
                 </div>
 
-                <h3 className="font-bold text-base text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                <h3 className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">
                   {tpl.title}
                 </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1.5 line-clamp-2 leading-relaxed">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
                   {tpl.description}
                 </p>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-semibold text-blue-600 dark:text-blue-400">
+              <div className="mt-5 pt-3.5 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-xs font-medium text-blue-600 dark:text-blue-400">
                 <span>Use Template</span>
-                <ArrowUpRight className="w-4 h-4 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                <RiArrowRightUpLine className="w-3.5 h-3.5 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </div>
             </div>
           );

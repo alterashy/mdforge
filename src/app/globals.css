@@ -11,51 +11,56 @@ html {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
 }
 
 /* Light Theme Variables */
 [data-theme="light"],
 html:not(.dark) {
-  --bg-page: #f8fafc;
+  --bg-page: #fafafa;
   --bg-card: #ffffff;
-  --bg-surface: #f1f5f9;
-  --text-main: #0f172a;
-  --text-muted: #475569;
-  --text-subtle: #64748b;
-  --border-main: #e2e8f0;
-  --border-hover: #cbd5e1;
+  --bg-surface: #f4f4f5;
+  --text-main: #09090b;
+  --text-muted: #52525b;
+  --text-subtle: #71717a;
+  --border-main: #e4e4e7;
+  --border-hover: #d4d4d8;
   --primary: #2563eb;
   --primary-hover: #1d4ed8;
-  --header-bg: #1e293b;
-  --header-text: #f8fafc;
+  --header-bg: #18181b;
+  --header-text: #f4f4f5;
   --header-link-hover: #ffffff;
+  --header-sep-color: #f4f4f5;
+  --header-check-accent: #3b82f6;
   --preview-bg: #ffffff;
-  --preview-text: #1f2328;
-  --divider-bg: #e2e8f0;
-  --divider-hover: #cbd5e1;
+  --preview-text: #18181b;
+  --divider-bg: #e4e4e7;
+  --divider-hover: #d4d4d8;
   --divider-active: #2563eb;
 }
 
 /* Dark Theme Variables */
 [data-theme="dark"],
 html.dark {
-  --bg-page: #090d16;
-  --bg-card: #0f172a;
-  --bg-surface: #1e293b;
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --text-subtle: #64748b;
-  --border-main: #1e293b;
-  --border-hover: #334155;
+  --bg-page: #09090b;
+  --bg-card: #121215;
+  --bg-surface: #18181b;
+  --text-main: #fafafa;
+  --text-muted: #a1a1aa;
+  --text-subtle: #71717a;
+  --border-main: #27272a;
+  --border-hover: #3f3f46;
   --primary: #3b82f6;
   --primary-hover: #60a5fa;
-  --header-bg: #0f172a;
-  --header-text: #f8fafc;
+  --header-bg: #0d0e11;
+  --header-text: #fafafa;
   --header-link-hover: #ffffff;
+  --header-sep-color: #fafafa;
+  --header-check-accent: #3b82f6;
   --preview-bg: #0d1117;
   --preview-text: #e6edf3;
-  --divider-bg: #1e293b;
-  --divider-hover: #334155;
+  --divider-bg: #27272a;
+  --divider-hover: #3f3f46;
   --divider-active: #3b82f6;
   --theme-transition: 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -68,10 +73,11 @@ body {
   transition: background-color var(--theme-transition), color var(--theme-transition);
 }
 
-/* App Header styling */
+/* App Header styling — Notepad++ style flat menu bar */
 .app-header {
   background-color: var(--header-bg);
   color: var(--header-text);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   transition: background-color var(--theme-transition), color var(--theme-transition);
 }
 
@@ -79,20 +85,53 @@ body {
 .app-header button,
 .app-header label {
   color: var(--header-text);
-  font-size: 13px;
-  transition: opacity 120ms ease-out, color 120ms ease-out;
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  transition: color 80ms ease-out, background-color 80ms ease-out;
 }
 
 .app-header a:hover,
 .app-header button:hover:not(:disabled) {
   color: var(--header-link-hover);
-  text-decoration: underline;
+  text-decoration: none;
+}
+
+/* Brand logo — never underline on hover */
+.app-header a.app-header-brand,
+.app-header a.app-header-brand:hover {
+  text-decoration: none !important;
+}
+
+/* Pipe separator between menu groups */
+.app-header-sep {
+  display: inline-block;
+  color: var(--header-sep-color);
+  opacity: 0.45;
+  user-select: none;
+  font-weight: 300;
+  font-size: 14px;
+  line-height: 1;
+  margin: 0 2px;
+}
+
+/* Flat checkbox style for menu bar */
+.app-header input[type="checkbox"] {
+  accent-color: var(--header-check-accent);
+  cursor: pointer;
+  width: 11px;
+  height: 11px;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.app-header label {
+  cursor: pointer;
 }
 
 /* Split container & panes */
 .split-container {
   display: flex;
-  height: calc(100vh - 44px);
+  height: calc(100vh - 40px);
   width: 100%;
   overflow: hidden;
   background-color: var(--bg-page);
@@ -124,7 +163,15 @@ body {
   color: var(--preview-text) !important;
   overflow-y: auto;
   height: 100%;
+  /* Must be 'auto' — 'smooth' (inherited from html) causes programmatic scrollTop
+     to animate, firing intermediate scroll events that create a sync feedback loop. */
+  scroll-behavior: auto;
   transition: background-color var(--theme-transition), color var(--theme-transition);
+}
+
+/* Same fix for CodeMirror's internal scroller */
+.cm-scroller {
+  scroll-behavior: auto !important;
 }
 
 .markdown-body {
@@ -429,7 +476,155 @@ html.dark .markdown-body hr {
   border: 0 !important;
 }
 
+/* ==========================================================================
+   HIGHLIGHT.JS — DARK MODE TOKEN OVERRIDES
+   The light github.css is always the base; these rules flip every token to
+   github-dark equivalents when the preview is in dark mode.
+   ========================================================================== */
+
+[data-theme="dark"] .hljs,
+html.dark .hljs {
+  color: #e6edf3 !important;
+  background: #161b22 !important;
+}
+
+/* keywords: export, function, const, interface … */
+[data-theme="dark"] .hljs-keyword,
+[data-theme="dark"] .hljs-doctag,
+[data-theme="dark"] .hljs-meta .hljs-keyword,
+[data-theme="dark"] .hljs-template-tag,
+[data-theme="dark"] .hljs-template-variable,
+[data-theme="dark"] .hljs-type,
+[data-theme="dark"] .hljs-variable.language_,
+html.dark .hljs-keyword,
+html.dark .hljs-doctag,
+html.dark .hljs-meta .hljs-keyword,
+html.dark .hljs-template-tag,
+html.dark .hljs-template-variable,
+html.dark .hljs-type,
+html.dark .hljs-variable.language_ {
+  color: #ff7b72 !important;
+}
+
+/* titles: function names, class names */
+[data-theme="dark"] .hljs-title,
+[data-theme="dark"] .hljs-title.class_,
+[data-theme="dark"] .hljs-title.class_.inherited__,
+[data-theme="dark"] .hljs-title.function_,
+html.dark .hljs-title,
+html.dark .hljs-title.class_,
+html.dark .hljs-title.class_.inherited__,
+html.dark .hljs-title.function_ {
+  color: #d2a8ff !important;
+}
+
+/* constants, numbers, operators, variables */
+[data-theme="dark"] .hljs-attr,
+[data-theme="dark"] .hljs-attribute,
+[data-theme="dark"] .hljs-literal,
+[data-theme="dark"] .hljs-meta,
+[data-theme="dark"] .hljs-number,
+[data-theme="dark"] .hljs-operator,
+[data-theme="dark"] .hljs-variable,
+[data-theme="dark"] .hljs-selector-attr,
+[data-theme="dark"] .hljs-selector-class,
+[data-theme="dark"] .hljs-selector-id,
+html.dark .hljs-attr,
+html.dark .hljs-attribute,
+html.dark .hljs-literal,
+html.dark .hljs-meta,
+html.dark .hljs-number,
+html.dark .hljs-operator,
+html.dark .hljs-variable,
+html.dark .hljs-selector-attr,
+html.dark .hljs-selector-class,
+html.dark .hljs-selector-id {
+  color: #79c0ff !important;
+}
+
+/* strings */
+[data-theme="dark"] .hljs-regexp,
+[data-theme="dark"] .hljs-string,
+[data-theme="dark"] .hljs-meta .hljs-string,
+html.dark .hljs-regexp,
+html.dark .hljs-string,
+html.dark .hljs-meta .hljs-string {
+  color: #a5d6ff !important;
+}
+
+/* built-ins and symbols */
+[data-theme="dark"] .hljs-built_in,
+[data-theme="dark"] .hljs-symbol,
+html.dark .hljs-built_in,
+html.dark .hljs-symbol {
+  color: #ffa657 !important;
+}
+
+/* comments */
+[data-theme="dark"] .hljs-comment,
+[data-theme="dark"] .hljs-code,
+[data-theme="dark"] .hljs-formula,
+html.dark .hljs-comment,
+html.dark .hljs-code,
+html.dark .hljs-formula {
+  color: #8b949e !important;
+}
+
+/* tags, names (HTML/XML) */
+[data-theme="dark"] .hljs-name,
+[data-theme="dark"] .hljs-quote,
+[data-theme="dark"] .hljs-selector-tag,
+[data-theme="dark"] .hljs-selector-pseudo,
+html.dark .hljs-name,
+html.dark .hljs-quote,
+html.dark .hljs-selector-tag,
+html.dark .hljs-selector-pseudo {
+  color: #7ee787 !important;
+}
+
+/* subst, section */
+[data-theme="dark"] .hljs-subst,
+html.dark .hljs-subst {
+  color: #e6edf3 !important;
+}
+
+[data-theme="dark"] .hljs-section,
+html.dark .hljs-section {
+  color: #1f6feb !important;
+  font-weight: bold !important;
+}
+
+[data-theme="dark"] .hljs-bullet,
+html.dark .hljs-bullet {
+  color: #f2cc60 !important;
+}
+
+[data-theme="dark"] .hljs-emphasis,
+html.dark .hljs-emphasis {
+  color: #e6edf3 !important;
+  font-style: italic !important;
+}
+
+[data-theme="dark"] .hljs-strong,
+html.dark .hljs-strong {
+  color: #e6edf3 !important;
+  font-weight: bold !important;
+}
+
+[data-theme="dark"] .hljs-addition,
+html.dark .hljs-addition {
+  color: #aff5b4 !important;
+  background-color: #033a16 !important;
+}
+
+[data-theme="dark"] .hljs-deletion,
+html.dark .hljs-deletion {
+  color: #ffdcd7 !important;
+  background-color: #67060c !important;
+}
+
 /* Mermaid charts */
+
 .markdown-body .mermaid {
   display: flex;
   justify-content: center;
@@ -465,11 +660,16 @@ html.dark .markdown-body .mermaid-error {
   color: #f87171;
 }
 
-/* Print Parity Styles */
+/* Print Parity Styles — always renders in light mode regardless of editor theme */
 @media print {
   @page {
     size: A4 portrait;
     margin: 15mm 12mm;
+  }
+
+  /* Force the page into light mode — neutralises dark CSS variables */
+  html, body {
+    color-scheme: light !important;
   }
 
   * {
@@ -503,21 +703,26 @@ html.dark .markdown-body .mermaid-error {
     display: none !important;
   }
 
+  /* ── Markdown body base ── */
   .markdown-body {
     font-size: 13px !important;
     line-height: 1.6 !important;
     padding: 0 !important;
+    color: #24292f !important;
+    background-color: #ffffff !important;
   }
 
+  /* ── Headings (override both light and dark class rules) ── */
   .markdown-body h1,
   .markdown-body h2,
   .markdown-body h3,
   .markdown-body h4,
   .markdown-body h5,
   .markdown-body h6 {
+    color: #1f2328 !important;
+    border-bottom-color: #d8dee4 !important;
     break-after: avoid-page !important;
     page-break-after: avoid !important;
-    color: #000000 !important;
   }
 
   .markdown-body h1 + *,
@@ -530,15 +735,84 @@ html.dark .markdown-body .mermaid-error {
     page-break-before: avoid !important;
   }
 
+  /* ── Body text ── */
+  .markdown-body p,
+  .markdown-body li,
+  .markdown-body td,
+  .markdown-body th,
+  .markdown-body strong,
+  .markdown-body em {
+    color: #24292f !important;
+  }
+
+  /* ── Links ── */
+  .markdown-body a {
+    color: #0969da !important;
+    text-decoration: underline !important;
+  }
+
+  /* ── Inline code ── */
+  .markdown-body code:not(pre code) {
+    background-color: #eff1f3 !important;
+    color: #1f2328 !important;
+  }
+
+  /* ── Code blocks ── */
+  .markdown-body pre {
+    background-color: #f6f8fa !important;
+    border: 1px solid #d0d7de !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .markdown-body pre code {
+    color: #24292f !important;
+    background-color: transparent !important;
+  }
+
+  /* ── Blockquote ── */
+  .markdown-body blockquote {
+    color: #57606a !important;
+    border-left-color: #d0d7de !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* ── Tables ── */
+  .markdown-body table {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .markdown-body th {
+    background-color: #f6f8fa !important;
+    color: #1f2328 !important;
+  }
+
+  .markdown-body th,
+  .markdown-body td {
+    border-color: #d0d7de !important;
+    color: #24292f !important;
+  }
+
+  .markdown-body tr:nth-child(2n) {
+    background-color: #f6f8fa !important;
+  }
+
+  /* ── HR ── */
+  .markdown-body hr {
+    background-color: #d0d7de !important;
+    border: 0 !important;
+  }
+
+  /* ── Orphan / widow control ── */
   .markdown-body p,
   .markdown-body li {
     orphans: 3 !important;
     widows: 3 !important;
   }
 
-  .markdown-body pre,
-  .markdown-body blockquote,
-  .markdown-body table,
+  /* ── Mermaid / images ── */
   .markdown-body img,
   .markdown-body .mermaid {
     break-inside: avoid !important;
@@ -551,3 +825,4 @@ html.dark .markdown-body .mermaid-error {
     height: auto !important;
   }
 }
+

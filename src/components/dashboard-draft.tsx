@@ -2,7 +2,13 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { FileEdit, Clock, AlignLeft, Sparkles, ArrowRight, Trash2 } from "lucide-react";
+import {
+  RiEditLine,
+  RiTimeLine,
+  RiAlignLeft,
+  RiDeleteBinLine,
+  RiArrowRightLine,
+} from "@remixicon/react";
 
 export const DashboardDraft: React.FC = () => {
   const [draftContent, setDraftContent] = useState<string | null>(null);
@@ -52,34 +58,34 @@ export const DashboardDraft: React.FC = () => {
   };
 
   return (
-    <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
-      <div className="rounded-2xl border border-blue-200/80 bg-linear-to-r from-blue-50/70 to-indigo-50/70 p-5 sm:p-6 dark:border-blue-900/40 dark:from-slate-900/90 dark:to-blue-950/40 shadow-xs">
+    <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+      <div className="rounded-xl border border-zinc-200 bg-zinc-50/80 p-4 sm:p-5 dark:border-zinc-800 dark:bg-zinc-900/60">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           {/* Left: Document Info */}
-          <div className="flex items-start space-x-3.5">
-            <div className="p-2.5 rounded-xl bg-blue-600 text-white shadow-sm shrink-0">
-              <FileEdit className="w-5 h-5" />
+          <div className="flex items-start space-x-3">
+            <div className="p-2 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shrink-0 mt-0.5">
+              <RiEditLine className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400">
-                  Active Local Draft
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
+                  Local Draft
                 </span>
-                <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500" />
               </div>
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 mt-0.5 line-clamp-1">
+              <h2 className="text-sm sm:text-base font-semibold text-zinc-900 dark:text-zinc-100 mt-0.5 line-clamp-1">
                 {metrics.firstLine}
               </h2>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-400 mt-1.5 font-medium">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400 mt-1 font-normal">
                 <span className="flex items-center gap-1">
-                  <AlignLeft className="w-3.5 h-3.5 text-slate-500" />
+                  <RiAlignLeft className="w-3.5 h-3.5 text-zinc-400" />
                   {metrics.wordCount.toLocaleString()} words
                 </span>
                 <span className="flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-slate-500" />
+                  <RiTimeLine className="w-3.5 h-3.5 text-zinc-400" />
                   ~{metrics.readTimeMinutes} min read
                 </span>
-                <span className="text-slate-400 dark:text-slate-500">
+                <span>
                   {metrics.charCount.toLocaleString()} characters
                 </span>
               </div>
@@ -87,21 +93,21 @@ export const DashboardDraft: React.FC = () => {
           </div>
 
           {/* Right: Actions */}
-          <div className="flex items-center space-x-2.5 shrink-0 self-end sm:self-center">
+          <div className="flex items-center space-x-2 shrink-0 self-end sm:self-center">
             <button
               type="button"
               onClick={handleClearDraft}
               title="Discard draft"
-              className="p-2.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 dark:text-slate-400 dark:hover:text-red-400 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="p-2 rounded-md text-zinc-400 hover:text-red-600 hover:bg-zinc-200/50 dark:hover:text-red-400 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
             >
-              <Trash2 className="w-4 h-4" />
+              <RiDeleteBinLine className="w-4 h-4" />
             </button>
             <Link
               href="/editor"
-              className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95"
+              className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-md bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-900 text-xs font-medium transition-colors"
             >
-              <span>Resume Editing</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <span>Resume</span>
+              <RiArrowRightLine className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>

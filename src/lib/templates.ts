@@ -158,7 +158,7 @@ Our method significantly outperforms prior methods in latency and precision.
     badge: "Print Optimized",
     content: `# Sarah Jenkins
 **Staff Software Engineer & Cloud Architect**  
-📍 San Francisco, CA | ✉️ sarah.jenkins@example.com | 🌐 github.com/sarahj | 📱 (555) 019-2834
+San Francisco, CA • sarah.jenkins@example.com • github.com/sarahj • (555) 019-2834
 
 ---
 
@@ -210,28 +210,28 @@ Results-driven Software Engineer with 8+ years of experience architecting distri
 
 ---
 
-## 🎯 Meeting Goals
+## 1. Meeting Goals
 1. Finalize Q2 roadmap deliverables.
 2. Review PDF export rendering benchmarks.
 3. Assign sprint backlog tickets.
 
 ---
 
-## 💡 Key Discussion Points
+## 2. Key Discussion Points
 - **Performance:** Live preview rendering currently takes under 8ms for 5,000-line markdown files.
 - **Export Quality:** Print-parity styling ensures vector fonts and diagrams are razor sharp in A4 / Letter exports.
 - **User Experience:** Dashboard provides quick access to recent drafts and starter templates.
 
 ---
 
-## ✅ Decisions Made
+## 3. Decisions Made
 - [x] Standardize on client-side markdown processing for maximum privacy.
 - [x] Enable KaTeX and Mermaid.js plugins by default in the workbench.
 - [x] Adopt A4 as the default print paper format with configurable Letter options.
 
 ---
 
-## 📌 Action Items
+## 4. Action Items
 - [ ] **Engineering:** Refine print stylesheet margin presets (*Assigned: David*)
 - [ ] **Design:** Finalize dark/light contrast guidelines for high-DPI displays (*Assigned: Elena*)
 - [ ] **QA:** Perform cross-browser print testing on Chromium, Firefox, and Safari (*Assigned: Marcus*)
