@@ -11,6 +11,7 @@ import { renderMarkdown } from "@/lib/markdown";
 import "katex/dist/katex.min.css";
 import "highlight.js/styles/github.css";
 
+
 export interface PreviewHandle {
   scrollToRatio: (ratio: number) => void;
 }
@@ -26,7 +27,13 @@ export const Preview = forwardRef<PreviewHandle, PreviewProps>(
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
     const isProgrammaticScroll = useRef(false);
+    const scrollRafRef = useRef<number | null>(null);
     const mermaidTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+    // Stable ref so the scroll handler always calls the latest callback
+    // without needing to re-attach the listener.
+    const onScrollRatioRef = useRef(onScrollRatio);
+    useEffect(() => { onScrollRatioRef.current = onScrollRatio; });
 
     const renderedHtml = useMemo(() => {
       return renderMarkdown(markdown);
@@ -37,34 +44,43 @@ export const Preview = forwardRef<PreviewHandle, PreviewProps>(
         const container = scrollContainerRef.current;
         if (!container) return;
         const maxScroll = container.scrollHeight - container.clientHeight;
-        if (maxScroll > 0) {
-          isProgrammaticScroll.current = true;
-          container.scrollTop = ratio * maxScroll;
-          setTimeout(() => {
-            isProgrammaticScroll.current = false;
-          }, 50);
-        }
+        isProgrammaticScroll.current = true;
+        container.scrollTop = maxScroll > 0 ? ratio * maxScroll : 0;
+        // rAF clears the flag after the browser processes the scroll event,
+        // preventing the programmatic scroll from echoing back as a user scroll.
+        requestAnimationFrame(() => {
+          isProgrammaticScroll.current = false;
+        });
       },
     }));
 
-    // Scroll listener for synchronization
+    // Scroll listener — attached once, RAF-throttled to emit at most once per frame
     useEffect(() => {
       const container = scrollContainerRef.current;
-      if (!container || !onScrollRatio) return;
+      if (!container) return;
 
       const handleScroll = () => {
         if (isProgrammaticScroll.current) return;
-        const maxScroll = container.scrollHeight - container.clientHeight;
-        if (maxScroll <= 0) return;
-        const ratio = container.scrollTop / maxScroll;
-        onScrollRatio(ratio);
+        // RAF-throttle: emit at most once per animation frame (≤60fps)
+        if (scrollRafRef.current !== null) return;
+        scrollRafRef.current = requestAnimationFrame(() => {
+          scrollRafRef.current = null;
+          if (!container) return;
+          const maxScroll = container.scrollHeight - container.clientHeight;
+          if (maxScroll <= 0) return;
+          onScrollRatioRef.current?.(container.scrollTop / maxScroll);
+        });
       };
 
       container.addEventListener("scroll", handleScroll, { passive: true });
       return () => {
         container.removeEventListener("scroll", handleScroll);
+        if (scrollRafRef.current !== null) {
+          cancelAnimationFrame(scrollRafRef.current);
+          scrollRafRef.current = null;
+        }
       };
-    }, [onScrollRatio]);
+    }, []);
 
     // Mermaid rendering with individual node error boundary and debounce
     useEffect(() => {

@@ -22,11 +22,16 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
   ({ value, onChange, isDark = true, onScrollRatio }, ref) => {
     const cmRef = useRef<ReactCodeMirrorRef>(null);
     const isProgrammaticScroll = useRef(false);
+    const scrollRafRef = useRef<number | null>(null);
+    const cleanupScrollListener = useRef<(() => void) | null>(null);
+
+    // Keep a stable ref to the callback so the scroll handler never goes stale
+    // without needing to re-attach the listener.
+    const onScrollRatioRef = useRef(onScrollRatio);
+    useEffect(() => { onScrollRatioRef.current = onScrollRatio; });
 
     const extensions = useMemo(
-      () => [
-        markdown({ base: markdownLanguage, codeLanguages: languages }),
-      ],
+      () => [markdown({ base: markdownLanguage, codeLanguages: languages })],
       []
     );
 
@@ -35,36 +40,53 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
         const scrollDOM = cmRef.current?.view?.scrollDOM;
         if (!scrollDOM) return;
         const maxScroll = scrollDOM.scrollHeight - scrollDOM.clientHeight;
-        if (maxScroll > 0) {
-          isProgrammaticScroll.current = true;
-          scrollDOM.scrollTop = ratio * maxScroll;
-          setTimeout(() => {
-            isProgrammaticScroll.current = false;
-          }, 50);
-        }
+        isProgrammaticScroll.current = true;
+        // Instant assignment — .cm-scroller has scroll-behavior: auto in CSS
+        scrollDOM.scrollTop = maxScroll > 0 ? ratio * maxScroll : 0;
+        // Clear flag after the browser finishes processing the scroll event
+        requestAnimationFrame(() => {
+          isProgrammaticScroll.current = false;
+        });
       },
       focus: () => {
         cmRef.current?.view?.focus();
       },
     }));
 
-    useEffect(() => {
-      const scrollDOM = cmRef.current?.view?.scrollDOM;
-      if (!scrollDOM || !onScrollRatio) return;
+    // Attach scroll listener once via onCreateEditor; store cleanup for unmount.
+    const handleCreateEditor = (view: { scrollDOM: HTMLElement }) => {
+      const scrollDOM = view.scrollDOM;
 
       const handleScroll = () => {
         if (isProgrammaticScroll.current) return;
-        const maxScroll = scrollDOM.scrollHeight - scrollDOM.clientHeight;
-        if (maxScroll <= 0) return;
-        const ratio = scrollDOM.scrollTop / maxScroll;
-        onScrollRatio(ratio);
+        // RAF-throttle: emit at most once per animation frame (≤60fps)
+        if (scrollRafRef.current !== null) return;
+        scrollRafRef.current = requestAnimationFrame(() => {
+          scrollRafRef.current = null;
+          const maxScroll = scrollDOM.scrollHeight - scrollDOM.clientHeight;
+          if (maxScroll <= 0) return;
+          onScrollRatioRef.current?.(scrollDOM.scrollTop / maxScroll);
+        });
       };
 
       scrollDOM.addEventListener("scroll", handleScroll, { passive: true });
-      return () => {
+
+      // Store cleanup so the unmount effect can remove it
+      cleanupScrollListener.current = () => {
         scrollDOM.removeEventListener("scroll", handleScroll);
+        if (scrollRafRef.current !== null) {
+          cancelAnimationFrame(scrollRafRef.current);
+          scrollRafRef.current = null;
+        }
       };
-    }, [onScrollRatio]);
+    };
+
+    // Clean up scroll listener on unmount
+    useEffect(() => {
+      return () => {
+        cleanupScrollListener.current?.();
+      };
+    }, []);
 
     return (
       <div className="h-full w-full overflow-hidden flex flex-col">
@@ -76,6 +98,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
             theme={isDark ? vscodeDark : vscodeLight}
             extensions={extensions}
             onChange={onChange}
+            onCreateEditor={handleCreateEditor}
             className="h-full text-sm font-mono"
             basicSetup={{
               lineNumbers: true,
