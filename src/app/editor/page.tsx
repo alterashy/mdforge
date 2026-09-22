@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo, Suspense } from "react";
+import React, { useState, useEffect, useRef, useMemo, useCallback, Suspense } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { DEFAULT_MARKDOWN } from "@/lib/default-markdown";
@@ -99,13 +99,23 @@ function EditorWorkbench() {
   // Copy raw markdown to clipboard
   const handleCopy = () => {
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(content);
+      void navigator.clipboard.writeText(content).catch(() => {
+        // Fallback: execCommand for non-HTTPS / denied permissions
+        const el = document.createElement("textarea");
+        el.value = content;
+        el.style.position = "fixed";
+        el.style.opacity = "0";
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand("copy");
+        document.body.removeChild(el);
+      });
     }
   };
 
   // Direct print-to-PDF export
   const handleExportPdf = () => {
-    exportPDF({ title: "Markdown-Export" });
+    void exportPDF({ title: "Markdown-Export" });
   };
 
   // Reset content to default template
@@ -125,16 +135,17 @@ function EditorWorkbench() {
     localStorage.setItem("mdforge_sync_scroll", checked ? "true" : "false");
   };
 
-  // Scroll ratio synchronization handlers
-  const handleEditorScrollRatio = (ratio: number) => {
+  // Scroll ratio synchronization handlers — wrapped in useCallback to keep
+  // stable references and avoid unnecessary re-renders of Editor / Preview.
+  const handleEditorScrollRatio = useCallback((ratio: number) => {
     if (!syncScroll) return;
     previewRef.current?.scrollToRatio(ratio);
-  };
+  }, [syncScroll]);
 
-  const handlePreviewScrollRatio = (ratio: number) => {
+  const handlePreviewScrollRatio = useCallback((ratio: number) => {
     if (!syncScroll) return;
     editorRef.current?.scrollToRatio(ratio);
-  };
+  }, [syncScroll]);
 
   const renderedHtml = useMemo(() => {
     return renderMarkdown(content);
@@ -142,20 +153,20 @@ function EditorWorkbench() {
 
   if (!isMounted) {
     return (
-      <div className="h-screen w-screen flex items-center justify-center bg-slate-900 text-slate-400 font-mono text-xs">
+      <div className="h-screen w-screen flex items-center justify-center bg-zinc-950 text-zinc-400 font-mono text-xs">
         Initializing MDForge Workbench...
       </div>
     );
   }
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden select-none">
+    <div className="h-screen w-screen flex flex-col overflow-hidden">
       {/* Sleek Top Navigation Header */}
       <Header
         onOpenFile={handleOpenFile}
         onCopy={handleCopy}
         onExportPdf={handleExportPdf}
-        onOpenExportModal={() => setIsExportModalOpen(false || true)}
+        onOpenExportModal={() => setIsExportModalOpen(true)}
         onReset={handleReset}
         syncScroll={syncScroll}
         onToggleSyncScroll={handleToggleSyncScroll}
@@ -202,7 +213,7 @@ export default function EditorPage() {
   return (
     <Suspense
       fallback={
-        <div className="h-screen w-screen flex items-center justify-center bg-slate-900 text-slate-400 font-mono text-xs">
+        <div className="h-screen w-screen flex items-center justify-center bg-zinc-950 text-zinc-400 font-mono text-xs">
           Loading MDForge Workbench...
         </div>
       }

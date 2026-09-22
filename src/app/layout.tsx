@@ -44,7 +44,13 @@ export default function RootLayout({
               (function() {
                 try {
                   var saved = localStorage.getItem('mdforge_theme') || localStorage.getItem('com.markdownlivepreview_theme');
-                  var isDark = saved === null ? true : saved === 'dark';
+                  var isDark;
+                  if (saved !== null) {
+                    isDark = saved === 'dark';
+                  } else {
+                    // Respect OS colour scheme on first visit
+                    isDark = !window.matchMedia('(prefers-color-scheme: light)').matches;
+                  }
                   document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
                   if (isDark) {
                     document.documentElement.classList.add('dark');
