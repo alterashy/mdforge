@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <style>
+    .badge { fill: #161513; }
+    .mark { stroke: #f6f3ec; }
+    .accent { fill: #c44328; }
+    @media (prefers-color-scheme: dark) {
+      .badge { fill: #f2ede4; }
+      .mark { stroke: #111110; }
+      .accent { fill: #e25d40; }
+    }
+  </style>
+  <rect class="badge" x="1" y="3" width="28" height="28" rx="3" />
+  <g class="mark" fill="none" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="round">
+    <path d="M 6.25 22.25 V 11.75 L 9.75 17.5 L 13.25 11.75 V 22.25" />
+    <path d="M 17.25 11.75 H 19.75 C 22.5 11.75 23.75 13.6 23.75 17 C 23.75 20.4 22.5 22.25 19.75 22.25 H 17.25 Z" />
+  </g>
+  <rect class="accent" x="23.5" y="1" width="7.5" height="7.5" />
+</svg>

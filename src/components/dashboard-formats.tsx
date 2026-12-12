@@ -1,136 +1,120 @@
 "use client";
 
 import React from "react";
-import {
-  RiFileTextLine,
-  RiGlobalLine,
-  RiFileCodeLine,
-  RiCheckboxCircleLine,
-  RiPrinterLine,
-} from "@remixicon/react";
+
+interface FormatSpec {
+  code: string;
+  tag: string;
+  title: string;
+  description: string;
+  specs: Array<{ label: string; value: string }>;
+}
+
+const FORMATS: FormatSpec[] = [
+  {
+    code: "PDF",
+    tag: "Print Ready",
+    title: "PDF Document",
+    description:
+      "Save crisp vector PDFs through browser print with clean page breaks and readable layout.",
+    specs: [
+      { label: "Paper Sizes", value: "A4 & US Letter" },
+      { label: "Margins", value: "Compact, Normal, Wide" },
+      { label: "Page Breaks", value: "Keeps headings together" },
+    ],
+  },
+  {
+    code: "HTML",
+    tag: "Single File",
+    title: "Standalone HTML",
+    description:
+      "Save a single portable web page with built in Markdown styling for offline reading or easy sharing.",
+    specs: [
+      { label: "Styles", value: "Bundled inline CSS" },
+      { label: "Dependencies", value: "No external requests" },
+      { label: "Security", value: "DOMPurify sanitized" },
+    ],
+  },
+  {
+    code: ".MD",
+    tag: "Plain Text",
+    title: "Markdown Source",
+    description:
+      "Keep clean source files that work with GitHub, Obsidian, VS Code, and any plain text workflow.",
+    specs: [
+      { label: "Format", value: "GitHub Flavored (GFM)" },
+      { label: "Extras", value: "KaTeX & Mermaid blocks" },
+      { label: "Transfer", value: "One click copy & save" },
+    ],
+  },
+];
 
 export const DashboardFormats: React.FC = () => {
   return (
-    <section id="formats" className="scroll-mt-14 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
-      <div className="flex flex-col md:flex-row md:items-end justify-between mb-6">
-        <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
-            <RiPrinterLine className="w-3.5 h-3.5" />
-            <span>Export Options</span>
+    <section
+      id="formats"
+      className="scroll-mt-16 border-b border-(--foundry-rule)"
+    >
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-16 lg:py-22">
+        {/* Section Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-(--foundry-ink-subtle)">
+              <span className="text-(--foundry-accent)">02</span> / Export Formats
+            </p>
+            <h2 className="mt-3 font-serif font-normal text-3xl sm:text-4xl leading-[1.06] tracking-tight text-(--foundry-ink)">
+              One document, three{" "}
+              <em className="italic font-normal">export</em> formats.
+            </h2>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-            Document Formats
-          </h2>
-          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Publish your markdown documents in multiple standard formats with exact typography control.
+          <p className="text-sm leading-[1.65] text-(--foundry-ink-muted) max-w-md">
+            Export with clean formatting whether you are sharing a report,
+            saving an offline page, or keeping plain source files.
           </p>
         </div>
-      </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* PDF Card */}
-        <div className="flex flex-col justify-between p-5 rounded-xl border border-zinc-200 bg-white hover:border-zinc-400 dark:bg-zinc-900/60 dark:border-zinc-800 dark:hover:border-zinc-700 transition-colors duration-150">
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 flex items-center justify-center">
-                <RiFileTextLine className="w-4 h-4" />
+        {/* Full-Width Spec Matrix */}
+        <div className="border border-(--foundry-rule) bg-(--foundry-sheet) grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-(--foundry-rule)">
+          {FORMATS.map((fmt) => (
+            <article
+              key={fmt.code}
+              className="p-7 lg:p-9 flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-baseline justify-between pb-5 border-b border-(--foundry-rule)">
+                  <span className="font-mono text-3xl lg:text-4xl font-medium tracking-[-0.04em] text-(--foundry-ink)">
+                    {fmt.code}
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-(--foundry-accent)">
+                    {fmt.tag}
+                  </span>
+                </div>
+
+                <h3 className="mt-6 font-serif text-2xl tracking-[-0.015em] text-(--foundry-ink)">
+                  {fmt.title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-[1.65] text-(--foundry-ink-muted)">
+                  {fmt.description}
+                </p>
               </div>
-              <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
-                Vector Print
-              </span>
-            </div>
-            <h3 className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">
-              Print-Ready PDF
-            </h3>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
-              Export pixel-perfect PDF documents using browser vector rendering with automated page-breaks and typography preservation.
-            </p>
 
-            <ul className="mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-800/80 space-y-2 text-xs text-zinc-600 dark:text-zinc-400">
-              <li className="flex items-center gap-2">
-                <RiCheckboxCircleLine className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
-                <span>Configurable A4 & US Letter sizes</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <RiCheckboxCircleLine className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
-                <span>Custom margins (Normal, Compact, Wide)</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <RiCheckboxCircleLine className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
-                <span>Orphan/widow prevention on headings</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        {/* Standalone HTML Card */}
-        <div className="flex flex-col justify-between p-5 rounded-xl border border-zinc-200 bg-white hover:border-zinc-400 dark:bg-zinc-900/60 dark:border-zinc-800 dark:hover:border-zinc-700 transition-colors duration-150">
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 flex items-center justify-center">
-                <RiGlobalLine className="w-4 h-4" />
-              </div>
-              <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
-                Self-Contained
-              </span>
-            </div>
-            <h3 className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">
-              Standalone HTML
-            </h3>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
-              Generate single-file web pages with all stylesheets and assets embedded for instant sharing and offline viewing.
-            </p>
-
-            <ul className="mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-800/80 space-y-2 text-xs text-zinc-600 dark:text-zinc-400">
-              <li className="flex items-center gap-2">
-                <RiCheckboxCircleLine className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
-                <span>Bundled GitHub Markdown CSS</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <RiCheckboxCircleLine className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
-                <span>Zero external server dependencies</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <RiCheckboxCircleLine className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
-                <span>Sanitized with DOMPurify</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        {/* Raw Markdown Card */}
-        <div className="flex flex-col justify-between p-5 rounded-xl border border-zinc-200 bg-white hover:border-zinc-400 dark:bg-zinc-900/60 dark:border-zinc-800 dark:hover:border-zinc-700 transition-colors duration-150">
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 flex items-center justify-center">
-                <RiFileCodeLine className="w-4 h-4" />
-              </div>
-              <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
-                Standard .md
-              </span>
-            </div>
-            <h3 className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">
-              Raw Markdown
-            </h3>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
-              Save and download clean Markdown source files compatible with Obsidian, GitHub, VS Code, and any standard editor.
-            </p>
-
-            <ul className="mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-800/80 space-y-2 text-xs text-zinc-600 dark:text-zinc-400">
-              <li className="flex items-center gap-2">
-                <RiCheckboxCircleLine className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
-                <span>Universal GFM compatibility</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <RiCheckboxCircleLine className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
-                <span>Preserved KaTeX and Mermaid syntax</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <RiCheckboxCircleLine className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
-                <span>Instant 1-click clipboard copy</span>
-              </li>
-            </ul>
-          </div>
+              <dl className="mt-8 pt-4 border-t border-(--foundry-rule) divide-y divide-(--foundry-rule)/70">
+                {fmt.specs.map((spec) => (
+                  <div
+                    key={spec.label}
+                    className="py-2.5 flex items-baseline justify-between gap-3 text-xs"
+                  >
+                    <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-(--foundry-ink-subtle)">
+                      {spec.label}
+                    </dt>
+                    <dd className="text-(--foundry-ink) font-medium text-right">
+                      {spec.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
+          ))}
         </div>
       </div>
     </section>

@@ -12,16 +12,16 @@ export const mdParser = new MarkdownIt({
     if (lang && hljs.getLanguage(lang)) {
       try {
         return (
-          '<div class="max-w-full overflow-hidden"><pre class="hljs" style="max-width: 100%; overflow-x: auto;"><code>' +
+          '<pre class="hljs"><code>' +
           hljs.highlight(str, { language: lang, ignoreIllegals: true }).value +
-          "</code></pre></div>"
+          "</code></pre>"
         );
       } catch (__) {}
     }
     return (
-      '<div class="max-w-full overflow-hidden"><pre class="hljs" style="max-width: 100%; overflow-x: auto;"><code>' +
+      '<pre class="hljs"><code>' +
       mdParser.utils.escapeHtml(str) +
-      "</code></pre></div>"
+      "</code></pre>"
     );
   },
 });

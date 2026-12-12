@@ -89,7 +89,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
     }, []);
 
     return (
-      <div className="h-full w-full overflow-hidden flex flex-col">
+      <div className="workbench-editor h-full w-full overflow-hidden flex flex-col bg-(--foundry-bg)">
         <div className="flex-1 overflow-auto h-full">
           <CodeMirror
             ref={cmRef}

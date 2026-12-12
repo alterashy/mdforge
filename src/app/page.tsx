@@ -10,15 +10,22 @@ import { DashboardFeatures } from "@/components/dashboard-features";
 import { DashboardFooter } from "@/components/dashboard-footer";
 
 export default function Home() {
-  const [isDark, setIsDark] = useState<boolean>(true);
+  const [isDark, setIsDark] = useState<boolean>(false);
   const [isMounted, setIsMounted] = useState<boolean>(false);
 
   useEffect(() => {
     setIsMounted(true);
-    const savedTheme = localStorage.getItem("mdforge_theme");
+    const savedTheme =
+      localStorage.getItem("mdforge_theme") ||
+      localStorage.getItem("com.markdownlivepreview_theme");
     if (savedTheme !== null) {
       setIsDark(savedTheme === "dark");
-    } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+    } else if (
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches
+    ) {
+      setIsDark(true);
+    } else {
       setIsDark(false);
     }
   }, []);
@@ -34,17 +41,13 @@ export default function Home() {
     localStorage.setItem("mdforge_theme", isDark ? "dark" : "light");
   }, [isDark, isMounted]);
 
-  if (!isMounted) {
-    return (
-      <div className="min-h-screen w-full flex items-center justify-center bg-zinc-950 text-zinc-400 font-mono text-xs">
-        Loading MDForge Workbench...
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen w-full flex flex-col bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 transition-colors duration-150">
-      <DashboardHeader isDark={isDark} onToggleTheme={setIsDark} />
+    <div className="min-h-screen w-full flex flex-col bg-(--foundry-bg) text-(--foundry-ink) transition-colors duration-150 selection:bg-(--foundry-accent) selection:text-[#FCFBF8]">
+      <DashboardHeader
+        isDark={isDark}
+        isMounted={isMounted}
+        onToggleTheme={setIsDark}
+      />
       <main className="flex-1">
         <DashboardHero />
         <DashboardDraft />

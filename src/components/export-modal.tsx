@@ -2,14 +2,9 @@
 
 import React, { useState } from "react";
 import {
-  RiFileTextLine,
-  RiGlobalLine,
-  RiFileCodeLine,
   RiCloseLine,
-  RiCheckLine,
   RiDownloadLine,
   RiPrinterLine,
-  RiInformationLine,
 } from "@remixicon/react";
 import { exportPDF, exportHTML, exportMarkdown, ExportOptions } from "@/lib/exporter";
 
@@ -22,6 +17,17 @@ interface ExportModalProps {
   renderedHtml: string;
   defaultTitle?: string;
 }
+
+const FORMAT_OPTIONS: Array<{
+  id: ExportFormat;
+  code: string;
+  label: string;
+  detail: string;
+}> = [
+  { id: "pdf", code: "PDF", label: "Print Ready", detail: "A4 / Letter" },
+  { id: "html", code: "HTML", label: "Single File", detail: "Standalone" },
+  { id: "markdown", code: ".MD", label: "Raw Source", detail: "GFM text" },
+];
 
 export function ExportModal({
   isOpen,
@@ -57,139 +63,143 @@ export function ExportModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 no-print">
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg w-full max-w-lg overflow-hidden text-zinc-800 dark:text-zinc-100">
-        {/* Header */}
-        <div className="px-5 py-3.5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between bg-zinc-50 dark:bg-zinc-950">
-          <div className="flex items-center space-x-2.5">
-            <div className="bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 p-1.5 rounded-md">
-              <RiFileTextLine className="w-4 h-4" />
-            </div>
-            <div>
-              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                Export Document
-              </h2>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                Select format and print options
-              </p>
-            </div>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px] no-print"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="export-modal-title"
+    >
+      <div
+        className="w-full max-w-lg border border-(--foundry-rule) bg-(--foundry-sheet) text-(--foundry-ink) overflow-hidden"
+        style={{ boxShadow: "var(--foundry-sheet-shadow)" }}
+      >
+        {/* Modal Header */}
+        <div className="px-6 py-4 border-b border-(--foundry-rule) bg-(--foundry-bg) flex items-start justify-between gap-4">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-(--foundry-accent)">
+              Export
+            </p>
+            <h2
+              id="export-modal-title"
+              className="mt-1 font-serif text-2xl leading-tight tracking-[-0.02em] text-(--foundry-ink)"
+            >
+              Export Document
+            </h2>
           </div>
+
           <button
+            type="button"
             onClick={onClose}
-            className="text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-300 p-1 rounded-md hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+            aria-label="Close export dialog"
+            className="w-8 h-8 inline-flex items-center justify-center border border-(--foundry-rule) hover:border-(--foundry-ink) text-(--foundry-ink-muted) hover:text-(--foundry-ink) transition-colors cursor-pointer"
           >
             <RiCloseLine className="w-4 h-4" />
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
-          {/* Format Selector Grid */}
+        <div className="p-6 space-y-5 max-h-[78vh] overflow-y-auto">
+          {/* Format Selector Matrix */}
           <div>
-            <label className="text-xs font-semibold text-zinc-600 dark:text-zinc-400 block mb-2 uppercase tracking-wider">
-              Output Format
+            <label className="block font-mono text-[10px] uppercase tracking-[0.15em] text-(--foundry-ink-subtle) mb-2.5">
+              01 / Output Format
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              {/* PDF Option */}
-              <button
-                type="button"
-                onClick={() => setFormat("pdf")}
-                className={`flex flex-col items-start p-3 rounded-lg border text-left transition-colors cursor-pointer ${
-                  format === "pdf"
-                    ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/30 text-blue-950 dark:text-blue-200"
-                    : "border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950/60 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-700 dark:text-zinc-300"
-                }`}
-              >
-                <div className="flex items-center justify-between w-full mb-1.5">
-                  <RiFileTextLine className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  {format === "pdf" && <RiCheckLine className="w-4 h-4 text-blue-600 dark:text-blue-400" />}
-                </div>
-                <div className="font-semibold text-xs text-zinc-900 dark:text-zinc-100">PDF</div>
-                <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                  Print-ready vector
-                </div>
-              </button>
-
-              {/* Standalone HTML Option */}
-              <button
-                type="button"
-                onClick={() => setFormat("html")}
-                className={`flex flex-col items-start p-3 rounded-lg border text-left transition-colors cursor-pointer ${
-                  format === "html"
-                    ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/30 text-blue-950 dark:text-blue-200"
-                    : "border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950/60 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-700 dark:text-zinc-300"
-                }`}
-              >
-                <div className="flex items-center justify-between w-full mb-1.5">
-                  <RiGlobalLine className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  {format === "html" && <RiCheckLine className="w-4 h-4 text-blue-600 dark:text-blue-400" />}
-                </div>
-                <div className="font-semibold text-xs text-zinc-900 dark:text-zinc-100">HTML</div>
-                <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                  Self-contained
-                </div>
-              </button>
-
-              {/* Raw Markdown */}
-              <button
-                type="button"
-                onClick={() => setFormat("markdown")}
-                className={`flex flex-col items-start p-3 rounded-lg border text-left transition-colors cursor-pointer ${
-                  format === "markdown"
-                    ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/30 text-blue-950 dark:text-blue-200"
-                    : "border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950/60 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-700 dark:text-zinc-300"
-                }`}
-              >
-                <div className="flex items-center justify-between w-full mb-1.5">
-                  <RiFileCodeLine className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  {format === "markdown" && <RiCheckLine className="w-4 h-4 text-blue-600 dark:text-blue-400" />}
-                </div>
-                <div className="font-semibold text-xs text-zinc-900 dark:text-zinc-100">Markdown</div>
-                <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                  Raw .md file
-                </div>
-              </button>
+            <div className="grid grid-cols-3 border border-(--foundry-rule) divide-x divide-(--foundry-rule)">
+              {FORMAT_OPTIONS.map((opt) => {
+                const isActive = format === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setFormat(opt.id)}
+                    className={`relative p-3.5 text-left transition-colors cursor-pointer ${
+                      isActive
+                        ? "bg-(--foundry-accent-soft) text-(--foundry-ink)"
+                        : "bg-transparent hover:bg-(--foundry-surface)/70 text-(--foundry-ink-muted)"
+                    }`}
+                  >
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-0 left-0 right-0 h-0.5 bg-(--foundry-accent)"
+                      />
+                    )}
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-base font-medium tracking-[-0.03em] text-(--foundry-ink)">
+                        {opt.code}
+                      </span>
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="w-1.5 h-1.5 rounded-full bg-(--foundry-accent)"
+                        />
+                      )}
+                    </div>
+                    <div className="mt-1.5 text-xs font-medium text-(--foundry-ink)">
+                      {opt.label}
+                    </div>
+                    <div className="mt-0.5 font-mono text-[10px] text-(--foundry-ink-subtle)">
+                      {opt.detail}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Configuration Form */}
-          <div className="space-y-3 pt-2 border-t border-zinc-200 dark:border-zinc-800">
+          {/* Configuration Controls */}
+          <div className="space-y-4 pt-4 border-t border-(--foundry-rule)">
             <div>
-              <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300 block mb-1">
-                Document Title / Filename
+              <label
+                htmlFor="export-title-input"
+                className="block font-mono text-[10px] uppercase tracking-[0.15em] text-(--foundry-ink-subtle) mb-1.5"
+              >
+                02 / Document Title &amp; Filename
               </label>
               <input
+                id="export-title-input"
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="document-name"
-                className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-hidden focus:border-zinc-500"
+                placeholder="document name"
+                className="w-full h-9 px-3 bg-(--foundry-bg) border border-(--foundry-rule) focus:border-(--foundry-ink) text-xs font-mono text-(--foundry-ink) focus:outline-none transition-colors"
               />
             </div>
 
             {format === "pdf" && (
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3.5">
                 <div>
-                  <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300 block mb-1">
+                  <label
+                    htmlFor="export-paper-select"
+                    className="block font-mono text-[10px] uppercase tracking-[0.15em] text-(--foundry-ink-subtle) mb-1.5"
+                  >
                     Paper Size
                   </label>
                   <select
+                    id="export-paper-select"
                     value={pageSize}
                     onChange={(e) => setPageSize(e.target.value as "A4" | "Letter")}
-                    className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-hidden focus:border-zinc-500"
+                    className="w-full h-9 px-2.5 bg-(--foundry-bg) border border-(--foundry-rule) focus:border-(--foundry-ink) text-xs font-mono text-(--foundry-ink) focus:outline-none transition-colors cursor-pointer"
                   >
-                    <option value="A4">A4</option>
+                    <option value="A4">A4 (210 × 297 mm)</option>
                     <option value="Letter">US Letter</option>
                   </select>
                 </div>
+
                 <div>
-                  <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300 block mb-1">
-                    Margins
+                  <label
+                    htmlFor="export-margin-select"
+                    className="block font-mono text-[10px] uppercase tracking-[0.15em] text-(--foundry-ink-subtle) mb-1.5"
+                  >
+                    Page Margins
                   </label>
                   <select
+                    id="export-margin-select"
                     value={margins}
-                    onChange={(e) => setMargins(e.target.value as "normal" | "compact" | "wide")}
-                    className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-hidden focus:border-zinc-500"
+                    onChange={(e) =>
+                      setMargins(e.target.value as "normal" | "compact" | "wide")
+                    }
+                    className="w-full h-9 px-2.5 bg-(--foundry-bg) border border-(--foundry-rule) focus:border-(--foundry-ink) text-xs font-mono text-(--foundry-ink) focus:outline-none transition-colors cursor-pointer"
                   >
                     <option value="normal">Normal (15mm)</option>
                     <option value="compact">Compact (8mm)</option>
@@ -200,22 +210,28 @@ export function ExportModal({
             )}
 
             {format === "pdf" && (
-              <div className="p-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg flex items-start space-x-2 text-[11px] text-zinc-600 dark:text-zinc-400">
-                <RiInformationLine className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400 shrink-0 mt-0.5" />
-                <span>
-                  Paper size and margins are applied automatically. In the print dialog, set <em>&quot;Destination&quot;</em> to <em>&quot;Save as PDF&quot;</em> and disable <em>&quot;Headers and footers&quot;</em> for a clean export.
-                </span>
+              <div className="p-3.5 bg-(--foundry-bg) border-l-2 border-(--foundry-accent) text-xs leading-relaxed text-(--foundry-ink-muted)">
+                Paper size and margins are applied automatically. In your
+                browser print dialog, choose{" "}
+                <strong className="text-(--foundry-ink) font-medium">
+                  Save as PDF
+                </strong>{" "}
+                and disable{" "}
+                <strong className="text-(--foundry-ink) font-medium">
+                  Headers and footers
+                </strong>{" "}
+                for clean print output.
               </div>
             )}
           </div>
         </div>
 
         {/* Modal Footer */}
-        <div className="px-5 py-3 bg-zinc-50 dark:bg-zinc-950 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+        <div className="px-6 py-3.5 bg-(--foundry-bg) border-t border-(--foundry-rule) flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1.5 text-xs text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 font-medium transition-colors cursor-pointer"
+            className="h-9 px-3.5 font-mono text-[11px] uppercase tracking-[0.12em] text-(--foundry-ink-muted) hover:text-(--foundry-ink) transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -223,7 +239,7 @@ export function ExportModal({
           <button
             type="button"
             onClick={handleExport}
-            className="flex items-center space-x-1.5 px-3.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 font-medium text-xs rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 h-9 px-5 bg-(--foundry-ink) text-(--foundry-bg) hover:bg-(--foundry-accent) hover:text-[#FCFBF8] font-mono text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer"
           >
             {format === "pdf" ? (
               <RiPrinterLine className="w-3.5 h-3.5" />
