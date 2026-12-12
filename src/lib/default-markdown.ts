@@ -1,4 +1,4 @@
-export const DEFAULT_MARKDOWN = `# [MD] MDForge — Developer Publishing Workbench
+export const DEFAULT_MARKDOWN = `# MDForge — Developer Publishing Workbench
 
 Welcome to **MDForge**, the browser-native workbench to transform plain Markdown into print-ready PDFs, self-contained HTML documents, and presentation assets.
 
