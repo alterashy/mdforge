@@ -93,10 +93,13 @@ export async function exportPDF(options?: Partial<ExportOptions>): Promise<void>
   }
   // ───────────────────────────────────────────────────────────────────────────
 
-  window.print();
+  // ── Restore everything cleanly after the print dialog closes ────────────────
+  let restored = false;
+  const restore = async () => {
+    if (restored) return;
+    restored = true;
+    window.removeEventListener("afterprint", handleAfterPrint);
 
-  // ── Restore everything after the dialog closes ──────────────────────────────
-  setTimeout(async () => {
     document.title = originalTitle;
     styleEl?.parentNode?.removeChild(styleEl);
 
@@ -122,15 +125,25 @@ export async function exportPDF(options?: Partial<ExportOptions>): Promise<void>
             const { svg } = await mermaid.render(`mermaid-restore-${Date.now()}-${i}`, source);
             node.innerHTML = svg;
           } catch {
-            node.innerHTML = mermaidOriginalHtml[i]; // fallback
+            node.innerHTML = mermaidOriginalHtml[i];
           }
         }
       } catch {
-        // restore original HTML as fallback
         mermaidNodes.forEach((n, i) => { n.innerHTML = mermaidOriginalHtml[i]; });
       }
     }
-  }, 1500);
+  };
+
+  const handleAfterPrint = () => {
+    void restore();
+  };
+
+  window.addEventListener("afterprint", handleAfterPrint, { once: true });
+  window.print();
+  // Fallback for browsers that do not fire `afterprint` reliably
+  setTimeout(() => {
+    void restore();
+  }, 60000);
 }
 
 
@@ -153,71 +166,74 @@ export function exportHTML(
   <title>${escapeHtml(title)}</title>
   <!-- KaTeX Math Stylesheet -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.1/dist/katex.min.css">
-  <!-- Highlight.js VSCode Dark Theme -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/vs2015.min.css">
-  <!-- Google Fonts -->
+  <!-- Highlight.js Light Editorial Theme -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+  <!-- Editorial Print Foundry Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0f172a;
-      --card-bg: #1e293b;
-      --text: #cbd5e1;
-      --text-heading: #f8fafc;
-      --border: #334155;
-      --accent: #10b981;
+      --paper: #f6f3ec;
+      --sheet: #fcfbf8;
+      --surface: #efeae0;
+      --ink: #161513;
+      --ink-muted: #57534c;
+      --ink-subtle: #857f75;
+      --rule: #ddd6c9;
+      --accent: #c44328;
     }
     * {
       box-sizing: border-box;
     }
     body {
       margin: 0;
-      padding: 40px 20px;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.7;
+      padding: 40px 20px 64px;
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--paper);
+      color: var(--ink);
+      line-height: 1.72;
       font-size: 15px;
+      -webkit-font-smoothing: antialiased;
     }
     .document-container {
-      max-width: 860px;
+      max-width: 820px;
       margin: 0 auto;
-      background-color: #020617;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 48px;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+      background-color: var(--sheet);
+      border: 1px solid var(--rule);
+      padding: 48px 56px;
+      box-shadow: 0 24px 60px -24px rgba(22, 21, 19, 0.18), 0 4px 14px -4px rgba(22, 21, 19, 0.06);
     }
     h1, h2, h3, h4, h5, h6 {
-      color: var(--text-heading);
-      font-weight: 600;
-      line-height: 1.3;
-      margin-top: 1.8em;
+      color: var(--ink);
+      font-weight: 500;
+      margin-top: 1.7em;
       margin-bottom: 0.6em;
     }
-    h1 { font-size: 2em; border-bottom: 1px solid var(--border); padding-bottom: 0.3em; }
-    h2 { font-size: 1.5em; border-bottom: 1px solid var(--border); padding-bottom: 0.2em; }
-    h3 { font-size: 1.25em; }
+    h1, h2, h3, h4 {
+      font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 2.15em; line-height: 1.12; border-bottom: 1px solid var(--rule); padding-bottom: 0.25em; margin-top: 0; }
+    h2 { font-size: 1.55em; line-height: 1.2; border-bottom: 1px solid var(--rule); padding-bottom: 0.22em; }
+    h3 { font-size: 1.25em; line-height: 1.28; }
     p, ul, ol, blockquote, table, pre {
       margin-top: 0;
-      margin-bottom: 1.2em;
+      margin-bottom: 1.15em;
     }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
     code {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.88em;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      padding: 0.2em 0.4em;
-      border-radius: 4px;
-      color: #94a3b8;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.86em;
+      background: var(--surface);
+      padding: 0.15em 0.4em;
+      border-radius: 2px;
+      color: var(--ink);
     }
     pre {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 6px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 2px;
       padding: 16px;
       overflow-x: auto;
     }
@@ -225,15 +241,14 @@ export function exportHTML(
       background: transparent;
       border: none;
       padding: 0;
-      font-size: 0.9em;
-      color: inherit;
+      font-size: 0.88em;
+      color: var(--ink);
     }
     blockquote {
-      border-left: 3px solid var(--accent);
-      padding-left: 16px;
+      border-left: 2px solid var(--accent);
+      padding: 2px 16px;
       margin-left: 0;
-      color: #94a3b8;
-      font-style: italic;
+      color: var(--ink-muted);
     }
     table {
       width: 100%;
@@ -241,38 +256,49 @@ export function exportHTML(
       margin-bottom: 1.5em;
     }
     th, td {
-      border: 1px solid var(--border);
-      padding: 10px 14px;
+      border: 1px solid var(--rule);
+      padding: 8px 12px;
       text-align: left;
     }
     th {
-      background-color: var(--card-bg);
-      color: var(--text-heading);
+      background-color: var(--paper);
+      color: var(--ink);
       font-weight: 600;
+    }
+    tr:nth-child(2n) {
+      background-color: #faf8f4;
     }
     hr {
       border: none;
       height: 1px;
-      background: var(--border);
-      margin: 2.5em 0;
+      background: var(--rule);
+      margin: 2em 0;
     }
     .footer {
-      margin-top: 40px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-      font-size: 0.8em;
-      color: #64748b;
+      margin-top: 44px;
+      padding-top: 16px;
+      border-top: 1px solid var(--rule);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-family: 'JetBrains Mono', monospace;
     }
+    @media (max-width: 640px) {
+      body { padding: 16px 12px 40px; }
+      .document-container { padding: 28px 22px; }
+    }
     @media print {
-      body { background: #fff; color: #000; padding: 0; }
-      .document-container { border: none; box-shadow: none; padding: 0; max-width: 100%; background: #fff; }
-      h1, h2, h3, h4, h5, h6 { color: #000; }
-      p, li, td { color: #333; }
-      code, pre { background: #f8fafc; color: #1e293b; border-color: #cbd5e1; }
+      @page { size: A4 portrait; margin: 15mm 12mm; }
+      body { background: #ffffff; color: #24221f; padding: 0; font-size: 10.5pt; line-height: 1.65; }
+      .document-container { border: none; box-shadow: none; padding: 0; max-width: 100%; background: #ffffff; }
+      h1, h2, h3, h4, h5, h6 { color: #161513; break-after: avoid-page; }
+      pre, pre code { white-space: pre-wrap; word-break: break-word; overflow: visible; }
+      thead { display: table-header-group; }
+      tr, blockquote, .katex-display, img { break-inside: avoid; }
       .footer { display: none; }
     }
   </style>
@@ -281,7 +307,7 @@ export function exportHTML(
   <div class="document-container">
     ${renderedHtml}
     <div class="footer">
-      <span>Forged with MDForge</span>
+      <span>Exported with MDForge</span>
       <span>${new Date().toLocaleDateString()}</span>
     </div>
   </div>

@@ -2,79 +2,116 @@
 
 import React from "react";
 import Link from "next/link";
-import { RiSunLine, RiMoonLine, RiArrowRightLine, RiGithubFill } from "@remixicon/react";
+import {
+  RiSunLine,
+  RiMoonLine,
+  RiArrowRightLine,
+  RiGithubFill,
+} from "@remixicon/react";
 import { BrandLogo } from "@/components/brand-logo";
 
 interface DashboardHeaderProps {
   isDark: boolean;
+  isMounted?: boolean;
   onToggleTheme: (isDark: boolean) => void;
 }
 
 export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   isDark,
+  isMounted = true,
   onToggleTheme,
 }) => {
   return (
-    <header className="sticky top-0 z-40 w-full border-b backdrop-blur-md transition-colors duration-150 border-zinc-200/80 bg-white/90 dark:border-zinc-800/80 dark:bg-zinc-950/90">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
-        {/* Brand Logo */}
-        <BrandLogo showVersion={false} />
+    <header className="sticky top-0 z-40 w-full border-b border-(--foundry-rule) bg-(--foundry-bg)/92 backdrop-blur-md transition-colors duration-150">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 h-16 flex items-center justify-between gap-4">
+        {/* Left: Editorial Masthead Lockup */}
+        <div className="flex items-center gap-4">
+          <BrandLogo variant="foundry" showVersion={false} />
+          <span className="hidden lg:inline-flex items-center gap-2 pl-4 border-l border-(--foundry-rule) font-mono text-[10px] uppercase tracking-[0.16em] text-(--foundry-ink-subtle)">
+            <span className="w-1.5 h-1.5 bg-(--foundry-accent) inline-block" />
+            v0.2 · Local Editor
+          </span>
+        </div>
 
-        {/* Center / Navigation Links */}
-        <nav className="hidden md:flex items-center space-x-6 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+        {/* Center: Numbered Editorial Navigation */}
+        <nav
+          aria-label="Primary sections"
+          className="hidden md:flex items-center gap-7 font-mono text-[11px] uppercase tracking-[0.12em] text-(--foundry-ink-muted)"
+        >
           <a
             href="#templates"
-            className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+            className="group inline-flex items-baseline gap-1.5 hover:text-(--foundry-ink) transition-colors"
           >
-            Templates
+            <span className="text-[10px] text-(--foundry-ink-subtle) group-hover:text-(--foundry-accent) transition-colors">
+              01
+            </span>
+            <span>Templates</span>
           </a>
           <a
             href="#formats"
-            className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+            className="group inline-flex items-baseline gap-1.5 hover:text-(--foundry-ink) transition-colors"
           >
-            Formats
+            <span className="text-[10px] text-(--foundry-ink-subtle) group-hover:text-(--foundry-accent) transition-colors">
+              02
+            </span>
+            <span>Formats</span>
           </a>
           <a
             href="#features"
-            className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+            className="group inline-flex items-baseline gap-1.5 hover:text-(--foundry-ink) transition-colors"
           >
-            Features
+            <span className="text-[10px] text-(--foundry-ink-subtle) group-hover:text-(--foundry-accent) transition-colors">
+              03
+            </span>
+            <span>Features</span>
           </a>
         </nav>
 
-        {/* Right Actions */}
-        <div className="flex items-center space-x-2">
-          {/* Dark / Light Toggle */}
+        {/* Right: Utility Controls + Ink CTA */}
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => onToggleTheme(!isDark)}
-            aria-label="Toggle theme"
-            className="p-1.5 rounded-md text-zinc-600 hover:text-zinc-900 bg-transparent hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer border border-zinc-200 dark:border-zinc-800"
+            aria-label="Toggle light and dark theme"
+            className="h-9 px-2.5 inline-flex items-center gap-1.5 border border-(--foundry-rule) hover:border-(--foundry-ink) text-(--foundry-ink-muted) hover:text-(--foundry-ink) bg-transparent transition-colors cursor-pointer"
           >
-            {isDark ? (
-              <RiSunLine className="w-4 h-4 text-amber-400" />
+            {isMounted ? (
+              isDark ? (
+                <>
+                  <RiSunLine className="w-3.5 h-3.5 text-(--foundry-accent)" />
+                  <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.12em]">
+                    Light
+                  </span>
+                </>
+              ) : (
+                <>
+                  <RiMoonLine className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.12em]">
+                    Dark
+                  </span>
+                </>
+              )
             ) : (
-              <RiMoonLine className="w-4 h-4 text-zinc-700" />
+              <span className="w-3.5 h-3.5 inline-block" />
             )}
           </button>
 
-          {/* GitHub Link */}
           <a
             href="https://github.com/alterashy/markdown-to-pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="p-1.5 rounded-md text-zinc-600 hover:text-zinc-900 bg-transparent hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800 transition-colors border border-zinc-200 dark:border-zinc-800 hidden sm:flex items-center"
+            className="hidden sm:inline-flex items-center justify-center w-9 h-9 border border-(--foundry-rule) hover:border-(--foundry-ink) text-(--foundry-ink-muted) hover:text-(--foundry-ink) transition-colors"
             title="GitHub Repository"
+            aria-label="GitHub Repository"
           >
             <RiGithubFill className="w-4 h-4" />
           </a>
 
-          {/* Launch Editor CTA */}
           <Link
             href="/editor"
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-900 font-medium text-xs transition-colors"
+            className="inline-flex items-center gap-2 h-9 px-4 bg-(--foundry-ink) text-(--foundry-bg) hover:bg-(--foundry-accent) hover:text-[#FCFBF8] font-mono text-[11px] uppercase tracking-[0.12em] transition-colors"
           >
-            <span>Workbench</span>
+            <span>Open Editor</span>
             <RiArrowRightLine className="w-3.5 h-3.5" />
           </Link>
         </div>

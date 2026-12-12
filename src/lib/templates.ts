@@ -153,7 +153,7 @@ Our method significantly outperforms prior methods in latency and precision.
     id: "resume",
     title: "Professional Resume / CV",
     category: "Career",
-    description: "Clean single or two-page layout optimized for print and PDF export.",
+    description: "Clean one or two page layout made for print and PDF export.",
     icon: "Briefcase",
     badge: "Print Optimized",
     content: `# Sarah Jenkins
@@ -200,7 +200,7 @@ Results-driven Software Engineer with 8+ years of experience architecting distri
     id: "meeting-notes",
     title: "Meeting Notes & Action Items",
     category: "Productivity",
-    description: "Structured agenda, key discussion points, decisions made, and follow-up tasks.",
+    description: "Structured agenda, key discussion points, decisions made, and next steps.",
     icon: "CheckSquare",
     content: `# Product Sprint Planning & Roadmap Review
 

@@ -137,13 +137,15 @@ export const Preview = forwardRef<PreviewHandle, PreviewProps>(
         data-theme={isDark ? "dark" : "light"}
         className="preview-pane h-full w-full overflow-y-auto"
       >
-        <div id="preview-wrapper" className="min-h-full">
-          <div
-            ref={contentRef}
-            id="output"
-            className={`content markdown-body ${isDark ? "markdown-body-dark" : "markdown-body-light"}`}
-            dangerouslySetInnerHTML={{ __html: renderedHtml }}
-          />
+        <div id="preview-wrapper" className="proof-sheet-stage">
+          <div className="proof-sheet">
+            <div
+              ref={contentRef}
+              id="output"
+              className={`content markdown-body ${isDark ? "markdown-body-dark" : "markdown-body-light"}`}
+              dangerouslySetInnerHTML={{ __html: renderedHtml }}
+            />
+          </div>
         </div>
       </div>
     );

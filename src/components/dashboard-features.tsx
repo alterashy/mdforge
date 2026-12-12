@@ -1,100 +1,107 @@
 "use client";
 
 import React from "react";
-import {
-  RiCodeSSlashLine,
-  RiFunctions,
-  RiGitForkLine,
-  RiArrowLeftRightLine,
-  RiShieldLine,
-  RiEyeLine,
-  RiEqualizerLine,
-  type RemixiconComponentType,
-} from "@remixicon/react";
 
 interface FeatureItem {
-  icon: RemixiconComponentType;
+  index: string;
+  tag: string;
   title: string;
   description: string;
 }
 
-export const DashboardFeatures: React.FC = () => {
-  const features: FeatureItem[] = [
-    {
-      icon: RiArrowLeftRightLine,
-      title: "Synchronized Scrolling",
-      description:
-        "Dual-pane scrolling keeps your source markdown editor aligned with the rendered preview.",
-    },
-    {
-      icon: RiFunctions,
-      title: "KaTeX Math & Formula Support",
-      description:
-        "Render LaTeX equations inline ($E=mc^2$) and block-level ($$\\int_0^\\infty e^{-x^2} dx$$) with instant compilation.",
-    },
-    {
-      icon: RiGitForkLine,
-      title: "Mermaid Flowcharts & Diagrams",
-      description:
-        "Embed flowcharts, sequence diagrams, state machines, and Gantt charts directly in code blocks.",
-    },
-    {
-      icon: RiCodeSSlashLine,
-      title: "Syntax Highlighting",
-      description:
-        "CodeMirror editor equipped with VS Code syntax coloring, line numbers, and active line highlighters.",
-    },
-    {
-      icon: RiShieldLine,
-      title: "100% Offline & Private",
-      description:
-        "Your notes and sensitive intellectual property never touch a remote server. Everything executes client-side.",
-    },
-    {
-      icon: RiEyeLine,
-      title: "Strict Print Parity",
-      description:
-        "What you preview is what you get. Optimized CSS avoids awkward page cuts through headers and diagrams.",
-    },
-  ];
+const FEATURES: FeatureItem[] = [
+  {
+    index: "01",
+    tag: "Workspace",
+    title: "Synced Split Scrolling",
+    description:
+      "Scroll sync keeps your Markdown source lined up with the live preview as you write and edit.",
+  },
+  {
+    index: "02",
+    tag: "Math",
+    title: "KaTeX Math & Formulas",
+    description:
+      "Render inline math and block LaTeX equations right away, sharp on screen and in A4 print.",
+  },
+  {
+    index: "03",
+    tag: "Diagrams",
+    title: "Built In Mermaid Diagrams",
+    description:
+      "Create flowcharts, sequence diagrams, state machines, and Gantt charts right inside code blocks as crisp vector SVG.",
+  },
+  {
+    index: "04",
+    tag: "Editor",
+    title: "CodeMirror 6 Editor",
+    description:
+      "Fast, clean editing with VS Code syntax colors, line numbers, active line highlighting, and keyboard friendly controls.",
+  },
+  {
+    index: "05",
+    tag: "Privacy",
+    title: "100% Local & Private",
+    description:
+      "Your drafts, specs, and notes never leave your browser. Parsing, sanitization, and PDF export all run locally.",
+  },
+  {
+    index: "06",
+    tag: "Print",
+    title: "Clean Print Layout",
+    description:
+      "Dedicated print styles force light paper output, keep headings with their content, and prevent broken diagrams.",
+  },
+];
 
+export const DashboardFeatures: React.FC = () => {
   return (
-    <section id="features" className="scroll-mt-14 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16">
-      <div className="flex flex-col md:flex-row md:items-end justify-between mb-6">
-        <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
-            <RiEqualizerLine className="w-3.5 h-3.5" />
-            <span>Core Capabilities</span>
+    <section id="features" className="scroll-mt-16">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-16 lg:py-22">
+        {/* Section Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-(--foundry-rule)">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-(--foundry-ink-subtle)">
+              <span className="text-(--foundry-accent)">03</span> / Key Features
+            </p>
+            <h2 className="mt-3 font-serif font-normal text-3xl sm:text-4xl leading-[1.06] tracking-tight text-(--foundry-ink)">
+              Built for{" "}
+              <em className="italic font-normal">focused</em> writing.
+            </h2>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-            Engineered for Developer Productivity
-          </h2>
-          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Write, preview, and format professional documentation without leaving your keyboard.
+          <p className="text-sm leading-[1.65] text-(--foundry-ink-muted) max-w-md">
+            Everything in MDForge is built for speed, clean formatting, and
+            local privacy.
           </p>
         </div>
-      </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {features.map((feat, idx) => {
-          const Icon = feat.icon;
-          return (
-            <div
-              key={idx}
-              className="p-5 rounded-xl border border-zinc-200 bg-white hover:border-zinc-400 dark:bg-zinc-900/60 dark:border-zinc-800 dark:hover:border-zinc-700 transition-colors duration-150"
-            >
-              <div className="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 flex items-center justify-center mb-3">
-                <Icon className="w-4 h-4" />
+        {/* Numbered 2-Column Feature Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2">
+          {FEATURES.map((feat, idx) => {
+            const isRightCol = idx % 2 === 1;
+            return (
+              <div
+                key={feat.index}
+                className={`py-8 sm:py-9 border-b border-(--foundry-rule) ${
+                  isRightCol
+                    ? "md:pl-10 lg:pl-12 md:border-l md:border-(--foundry-rule)"
+                    : "md:pr-10 lg:pr-12"
+                }`}
+              >
+                <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.15em]">
+                  <span className="text-(--foundry-accent)">{feat.index}</span>
+                  <span className="text-(--foundry-ink-subtle)">· {feat.tag}</span>
+                </div>
+                <h3 className="mt-3 font-serif text-2xl leading-snug tracking-[-0.015em] text-(--foundry-ink)">
+                  {feat.title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-[1.68] text-(--foundry-ink-muted) max-w-lg">
+                  {feat.description}
+                </p>
               </div>
-              <h3 className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">
-                {feat.title}
-              </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
-                {feat.description}
-              </p>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </section>
   );
