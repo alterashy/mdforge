@@ -37,6 +37,12 @@ export const metadata: Metadata = {
     "pdf export",
   ],
   authors: [{ name: "MDForge Team" }],
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "32x32" },
+    ],
+  },
 };
 
 export default function RootLayout({

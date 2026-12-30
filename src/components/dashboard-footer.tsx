@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { RiArrowRightLine, RiGithubFill } from "@remixicon/react";
+import { BrandLogo } from "@/components/brand-logo";
 
 export const DashboardFooter: React.FC = () => {
   return (
@@ -33,7 +34,7 @@ export const DashboardFooter: React.FC = () => {
           {/* Bottom Metadata Bar */}
           <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono text-[11px] text-(--foundry-ink-subtle)">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="text-(--foundry-ink) font-medium">MDForge</span>
+              <BrandLogo href="/" variant="foundry" size="sm" />
               <span aria-hidden="true">·</span>
               <span>Works 100% locally in your browser</span>
             </div>
