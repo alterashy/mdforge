@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none">
+  <rect width="1024" height="1024" fill="#f6f3ec" />
+  <!-- ~21.8% safe-zone padding (mark spans 224..800 horizontally & vertically) -->
+  <g transform="translate(128, 128) scale(24)">
+    <path fill="#161513" d="M 5 4 H 17.5 V 13.5 H 27 V 28 H 5 V 22 H 19 V 18.5 H 5 Z" />
+    <path fill="#c44328" d="M 20.5 4 L 27 10.5 H 20.5 Z" />
+  </g>
+</svg>

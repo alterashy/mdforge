@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 44" width="200" height="44" fill="none">
+  <g transform="translate(6, 6)">
+    <path fill="#f2ede4" d="M 5 4 H 17.5 V 13.5 H 27 V 28 H 5 V 22 H 19 V 18.5 H 5 Z" />
+    <path fill="#e25d40" d="M 20.5 4 L 27 10.5 H 20.5 Z" />
+  </g>
+  <text x="48" y="30" fill="#f2ede4" font-family="Newsreader, Georgia, 'Times New Roman', serif" font-size="27" letter-spacing="-0.5">
+    <tspan font-weight="600">MD</tspan><tspan font-weight="400">Forge</tspan>
+  </text>
+</svg>

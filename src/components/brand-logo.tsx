@@ -11,31 +11,41 @@ interface BrandIconProps {
 
 /**
  * BrandIcon Component
- * Crisp press-mark emblem for MDForge.
+ * 2D Press Clamp emblem for MDForge — unified ink press-clamp body with
+ * a cantilevered vermilion proof fold that lifts gently on parent `.group:hover`.
  */
 export const BrandIcon: React.FC<BrandIconProps> = ({
-  className = "w-6 h-6",
+  className = "size-6",
   size,
-  variant = "default",
+  variant = "foundry",
 }) => {
-  const baseClass =
-    variant === "foundry"
-      ? "shrink-0 rounded-xs bg-(--foundry-ink) text-(--foundry-bg) flex items-center justify-center font-mono font-medium text-[10px] tracking-wider select-none relative"
-      : "shrink-0 rounded-[3px] bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 border border-zinc-700/50 dark:border-zinc-300/50 flex items-center justify-center font-mono font-bold text-[11px] select-none";
+  const isFoundry = variant === "foundry";
+  const inkClass = isFoundry
+    ? "fill-(--foundry-ink)"
+    : "fill-zinc-900 dark:fill-zinc-100";
+  const accentClass = isFoundry
+    ? "fill-(--foundry-accent)"
+    : "fill-[#c44328] dark:fill-[#e25d40]";
 
   return (
-    <div
-      style={size ? { width: size, height: size } : undefined}
-      className={`${baseClass} ${className}`}
+    <svg
+      viewBox="0 0 32 32"
+      fill="none"
+      overflow="visible"
+      aria-hidden="true"
+      width={size}
+      height={size}
+      className={`shrink-0 select-none ${size ? "" : className}`}
     >
-      <span>MD</span>
-      {variant === "foundry" && (
-        <span
-          aria-hidden="true"
-          className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 bg-(--foundry-accent)"
-        />
-      )}
-    </div>
+      <path
+        d="M 5 4 H 17.5 V 13.5 H 27 V 28 H 5 V 22 H 19 V 18.5 H 5 Z"
+        className={`${inkClass} transition-colors duration-150`}
+      />
+      <path
+        d="M 20.5 4 L 27 10.5 H 20.5 Z"
+        className={`${accentClass} transition-[fill,transform] duration-200 ease-out group-hover:translate-x-[1.5px] group-hover:-translate-y-[1.5px] motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0`}
+      />
+    </svg>
   );
 };
 
@@ -46,6 +56,7 @@ interface BrandLogoProps {
   className?: string;
   isDarkThemeContext?: boolean;
   variant?: "default" | "foundry";
+  size?: "sm" | "md";
 }
 
 export const BrandLogo: React.FC<BrandLogoProps> = ({
@@ -54,26 +65,34 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   version = "",
   className = "",
   isDarkThemeContext,
-  variant = "default",
+  variant = "foundry",
+  size = "md",
 }) => {
   const isFoundry = variant === "foundry";
+  const isSmall = size === "sm";
 
   const content = (
     <div
-      className={`flex items-center gap-2.5 group transition-opacity hover:opacity-85 ${className}`}
+      className={`inline-flex items-center ${isSmall ? "gap-2" : "gap-2.5"} group ${className}`}
     >
-      <BrandIcon className={isFoundry ? "w-6 h-6" : "w-6.5 h-6.5"} variant={variant} />
+      <BrandIcon
+        className={isSmall ? "size-4.5" : isFoundry ? "size-6" : "size-6.5"}
+        variant={variant}
+      />
       <div className="flex items-baseline gap-2">
         <span
           className={
             isFoundry
-              ? "font-serif font-medium text-[19px] tracking-[-0.02em] leading-none text-(--foundry-ink)"
-              : `font-semibold text-sm tracking-tight ${
-                  isDarkThemeContext ? "text-white" : "text-zinc-900 dark:text-zinc-100"
+              ? `font-serif ${isSmall ? "text-[16px]" : "text-[19px]"} tracking-[-0.02em] leading-none text-(--foundry-ink)`
+              : `${isSmall ? "text-xs" : "text-sm"} tracking-tight leading-none ${
+                  isDarkThemeContext
+                    ? "text-white"
+                    : "text-zinc-900 dark:text-zinc-100"
                 }`
           }
         >
-          MDForge
+          <span className="font-semibold">MD</span>
+          <span className="font-normal">Forge</span>
         </span>
         {showVersion && (
           <span
